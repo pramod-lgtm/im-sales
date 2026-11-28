@@ -195,6 +195,9 @@ details.more>summary{cursor:pointer;font-weight:600;color:#7a3e9d;padding:6px 0}
 input[type=checkbox]{width:auto}video.live{width:100%;border-radius:12px;background:#000;transform:scaleX(-1)}
 
 .chk.big{font-size:1.02rem;font-weight:600}.chk-group{margin-top:6px}
+.chk:has(>input[type=checkbox]){align-items:center;gap:12px;padding:12px 4px;cursor:pointer;min-height:52px}.chk input[type=checkbox],.bigtick input[type=checkbox]{width:28px;height:28px;min-width:28px;margin:0;accent-color:#7a3e9d;cursor:pointer}.chk.big input[type=checkbox]{width:34px;height:34px;min-width:34px}
+.bigtick{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:8px 0 0;border:2px dashed #d9c6e3;border-radius:12px;font-weight:600;cursor:pointer;min-height:52px}.bigtick:has(input:checked){border-style:solid;border-color:#7a3e9d;background:#f7f0fb}
+.bulkbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:2px solid #7a3e9d;border-radius:14px;padding:8px 12px;margin:8px 0}.bulkbar .bigtick{border:0;margin:0;padding:4px 0}.bulkbar button{min-height:44px}
 .fslot{margin:6px 0}.flist{margin-top:4px}.frow{display:flex;flex-direction:column;gap:3px;margin:4px 0}.frow .ftitle{padding:6px 8px;font-size:.88rem}
 .sheetwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}.sheettbl{border-collapse:collapse;font-size:.84rem;min-width:100%}.sheettbl th{position:sticky;top:0;background:#faf8fb;text-align:left;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap;font-size:.76rem;text-transform:none;color:var(--ink)}.sheettbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .shq{margin:6px 0}
@@ -595,12 +598,12 @@ on(/^\/home$/, function () {
 on(/^\/quick$/, function () {
   var t = function (go, icon, label, hi) { return '<a class="tile" href="#" data-go="' + go + '"><span>' + icon + '</span>' + T(label, hi) + '</a>'; };
   $app.innerHTML = '<h2>Add</h2><div class="tiles">' + [can('attendance') && t('/attendance', '🤳', 'Attendance', 'हाज़िरी'), t('/lost', '❌', 'Lost sale', 'छूटी बिक्री'), can('vm_photos') && t('/photos', '🖼️', 'VM / POS photo', 'फोटो'),
-    can('petty') && t('/petty', '🧾', 'Petty expense', 'खर्चा'), can('cash') && t('/cash', '💵', 'Cash tally', 'कैश'), t('/tasks', '✅', 'Tasks', 'काम'), can('sales_manual') && t('/manual', '✍️', 'Manual bill', 'हाथ का बिल'), can('cust_history') && t('/customer', '🔎', 'Customer history', 'ग्राहक'), can('perf') && t('/yesterday', '📅', 'Yesterday report', 'कल की रिपोर्ट')].filter(Boolean).join('') + '</div>';
+    can('petty') && t('/petty', '🧾', 'Petty expense', 'खर्चा'), can('cash') && t('/cash', '💵', 'Cash tally', 'कैश'), t('/tasks', '✅', 'Tasks', 'काम'), can('sales_manual') && t('/manual', '✍️', 'Manual bill', 'हाथ का बिल'), can('cust_history') && t('/customer', '🔎', 'Customer history', 'ग्राहक'), can('perf') && t('/yesterday', '📅', 'Yesterday report', 'कल की रिपोर्ट'), can('stock_count') && t('/stockcount', '📦', 'Stock count', 'स्टॉक गिनती'), can('team_review') && t('/targets?tab=review', '📊', 'Team review', 'टीम रिव्यू')].filter(Boolean).join('') + '</div>';
 });
 on(/^\/more$/, function () {
   var L = [['/gallery', '🗂️ Photos by date', 'checklist_view'], ['/help', '❓ Samjho / Help: what each number means'], ['/offers', '🏷️ Offers board', 'offers_read'], ['/offers-status', '📊 Offer status by store', 'offer_status'], ['/circulars', '📢 Circulars'], ['/lost', '❌ Lost sales'], ['/tasks', '✅ Store to-do list'], ['/kamai', '💰 Meri Kamai', 'sales_own'], ['/store-sales', '📈 Store sales and staff', 'sales_store'],
     ['/ranking', '🏆 All-store ranking', 'ranking'], ['/team', '👥 Team attendance', 'team_attendance'], ['/att', '✅ Attendance: approvals, payroll, audit', 'attendance_admin_view'], ['/weekoff', '🗓️ Week off (Mon-Sun)', 'weekoff_view'], ['/cash', '💵 Cash tally', 'cash'], ['/cash-all', '💵 Cash tallies (all stores)', 'cash_view_all'], ['/petty', '🧾 Petty cash', 'petty'],
-    ['/manual', '✍️ Manual bills (bill book) + Fusion match', 'sales_manual'], ['/customer', '🔎 Customer history (by mobile)', 'cust_history'], ['/yesterday', '📅 Yesterday report + last JC', 'perf'], ['/review', '🖼️ Photo review', 'photo_review'], ['/audit', '📝 Store audit', 'audit'], ['/perf', '📊 Store performance', 'perf'], ['/categories', '🗂️ Category sales (group / sub group)', 'perf'], ['/dayclose', '🧮 Day close entry (walk-ins, footfall, lost customers)', 'perf_entry'], ['/training', '🎓 Training', 'training'], ['/training-team', '🎓 Team training progress', 'training_team'],
+    ['/manual', '✍️ Manual bills (bill book) + Fusion match', 'sales_manual'], ['/customer', '🔎 Customer history (by mobile)', 'cust_history'], ['/yesterday', '📅 Yesterday report + last JC', 'perf'], ['/review', '🖼️ Photo review', 'photo_review'], ['/audit', '📝 Store audit', 'audit'], ['/stockcount', '📦 Stock count (system vs physical)', 'stock_count'], ['/targets?tab=review', '📊 Team review & KPI', 'team_review'], ['/perf', '📊 Store performance', 'perf'], ['/categories', '🗂️ Category sales (group / sub group)', 'perf'], ['/dayclose', '🧮 Day close entry (walk-ins, footfall, lost customers)', 'perf_entry'], ['/training', '🎓 Training', 'training'], ['/training-team', '🎓 Team training progress', 'training_team'],
     ['/dashboard', '📊 Owner dashboard', 'dashboard'], ['/admin', '⚙️ Admin: users, stores, targets, rules', 'admin'], ['/targets', '🎯 Targets: month, JC, day, import, suggestions', 'targets_view'], ['/achieve', '📈 Achievement: MTD, date range, one date', 'dashboard'], ['/phase2', '🎓 Training, quiz, challenges (Phase 2)', 'phase2'], ['/password', '🔑 Change password']];
   $app.innerHTML = '<h2>More</h2><div class="card"><ul class="list">' + L.filter(function (x) { return !x[2] || can(x[2]); }).map(function (x) { return '<li><a href="#" data-go="' + x[0] + '">' + x[1] + '</a><span class="muted">›</span></li>'; }).join('') + '</ul></div>' +
     '<div class="card row-between"><span>' + h(S.user.name) + '<br><span class="small muted">' + h(S.user.role_label) + ' · ' + h(S.user.username) + '</span></span><button class="danger" id="logout">Sign out</button></div>';
@@ -989,11 +992,12 @@ function kamaiView(r) {
   return '<div class="card hl center"><span class="small muted">Earned so far in ' + monthLabel(r.date.slice(0, 7)) + ' (till ' + dLabel(r.date) + ')</span><div class="big-num">' + inr(inc.total) + '</div>' +
     (inc.factor < 1 ? '<p class="small low-t" style="margin:4px 0 0">Below 90% of target: personal incentive is halved. Reach 90% to get it all.</p>' : '') + '</div>' +
     kamaiCycles(r) + '<div class="card">' + barB('Today', '', p.today) + barB(p.jc.name, (p.jc.daysLeft === 1 ? 'last day' : p.jc.daysLeft + ' days left'), p.jc) + barB('Month', unit, p.mtd) +
-    '<p class="tiny muted" style="margin:0">' + (r.masked ? 'Your sale is shown in % of your target. Rupee amounts above are your incentive earnings.' : (r.personPct != null ? 'My target = store target x ' + r.personPct + '% / ' + r.salesPeople + ' salespeople. ' : '') + 'Expected till today ' + inr(p.mtd.expected) + ' (' + (p.mtd.pExp || 0) + '% done).') + '</p></div>' +
-    (inc.next.length ? '<div class="card hl"><h3>🎯 Next slab</h3>' + inc.next.map(function (x) { if (x.unit === '% of JC target') return '<p style="margin:4px 0">' + h(x.period) + ': you are at <b>' + x.pNow + '%</b>. Reach <b>' + h(x.slab) + '</b> (' + h(x.payout) + '): ' + x.need + '% of your JC target to go' + (x.daysLeft ? ' · ' + (x.daysLeft === 1 ? 'today is the last day' : x.daysLeft + ' days left incl. today') + ', about ' + Math.ceil(x.need / x.daysLeft) + '% a day' : '') + '</p>'; return '<p style="margin:4px 0">' + h(x.period) + ': sell <b>' + (x.unit ? x.need + ' ' + h(x.unit) : inr(x.need)) + '</b> more to reach <b>' + h(x.slab) + '</b> (' + h(x.payout) + ')' + (x.daysLeft ? ' · ' + (x.daysLeft === 1 ? 'today is the last day' : x.daysLeft + ' days left incl. today') + ', about ' + (x.unit ? Math.ceil(x.need / x.daysLeft) + ' ' + h(x.unit) : inr(Math.ceil(x.need / x.daysLeft))) + '/day' : '') + '</p>'; }).join('') + '</div>' : '') +
-    (r.masked ? '' : planCard(r.plan)) + '<div class="card"><h3>How it adds up</h3><ul class="list">' + inc.rows.map(function (x) { return '<li><span><b>' + h(x.name) + '</b>' + (x.store ? ' <span class="tag">store</span>' : '') + '<br><span class="small muted">' + h(x.detail) + '</span></span><b class="' + (x.amount < 0 ? 'low' : x.amount > 0 ? 'good' : 'none') + '">' + inr(x.amount) + '</b></li>'; }).join('') + '</ul></div>' +
+    '<p class="tiny muted" style="margin:0">' + (r.masked ? 'Your sale is shown in % of your target. Rupee amounts above are your incentive earnings.' : (r.ppOn ? 'My target = store day targets x ' + r.personPct + '%, shared by weightage with the people working that day ' + ib('staff_weight') + (r.ppInfo ? ' · days worked ' + r.ppInfo.worked + (r.ppInfo.visitDays ? ' (' + r.ppInfo.visitDays + ' at other store)' : '') + ', week offs ' + r.ppInfo.weekOffs + ' ' + ib('staff_days') : '') + '. ' : r.personPct != null ? 'My target = store target x ' + r.personPct + '% / ' + r.salesPeople + ' salespeople. ' : '') + 'Expected till today ' + inr(p.mtd.expected) + ' (' + (p.mtd.pExp || 0) + '% done).') + '</p></div>' +
+    (inc.next.length ? '<div class="card hl"><h3>🎯 Next slab</h3>' + inc.next.map(function (x) { if (x.unit === '% of JC target') return '<p style="margin:4px 0">' + h(x.period) + ': ' + (x.basis === 'store' ? 'store is' : 'you are') + ' at <b>' + x.pNow + '%</b>. Reach <b>' + h(x.slab) + '</b> (' + h(x.payout) + '): ' + x.need + '% of your JC target to go' + (x.daysLeft ? ' · ' + (x.daysLeft === 1 ? 'today is the last day' : x.daysLeft + ' days left incl. today') + ', about ' + Math.ceil(x.need / x.daysLeft) + '% a day' : '') + '</p>'; return '<p style="margin:4px 0">' + h(x.period) + ': sell <b>' + (x.unit ? x.need + ' ' + h(x.unit) : inr(x.need)) + '</b> more to reach <b>' + h(x.slab) + '</b> (' + h(x.payout) + ')' + (x.daysLeft ? ' · ' + (x.daysLeft === 1 ? 'today is the last day' : x.daysLeft + ' days left incl. today') + ', about ' + (x.unit ? Math.ceil(x.need / x.daysLeft) + ' ' + h(x.unit) : inr(Math.ceil(x.need / x.daysLeft))) + '/day' : '') + '</p>'; }).join('') + '</div>' : '') +
+    (r.masked ? '' : planCard(r.plan)) + (inc.storeMin && (inc.eligible === false || inc.rows.some(function (x) { return x.type === 'store_min' && x.warn; })) ? '<div class="card" style="border-color:var(--low)"><b class="low-t">⚠️ Store ' + (inc.eligible === false ? 'month ' + inc.storeMin.p + '%: below ' + inc.storeMin.min + '%, no incentive this month' : 'is at ' + inc.storeMin.p + '% of the month target (pace ' + inc.storeMin.pace + '%)') + '</b> ' + ib('inc_store_min') + '<p class="small" style="margin:4px 0 0">' + (inc.eligible === false ? 'Nov\'26 letter: store below ' + inc.storeMin.min + '% = store aur staff ko koi incentive nahi.' : 'Month end par ' + inc.storeMin.min + '% se kam = kisi ko incentive nahi. Sab milkar push karo.') + '</p></div>' : '') +
+    '<div class="card"><h3>How it adds up</h3><ul class="list">' + inc.rows.map(function (x) { return '<li><span><b>' + h(x.name) + '</b> ' + ib('inc_' + x.type) + (x.store ? ' <span class="tag">store</span>' : '') + '<br><span class="small muted">' + h(x.detail) + '</span></span><b class="' + (x.amount < 0 ? 'low' : x.amount > 0 ? 'good' : 'none') + '">' + inr(x.amount) + '</b></li>'; }).join('') + '</ul></div>' +
     '<h4 class="sec">JC cycles</h4><div class="card"><ul class="list">' + (r.jcs || []).map(function (j) { return '<li class="' + (j.current ? 'done' : '') + '"><span>' + h(j.name) + (j.current ? ' <span class="tag new">now</span>' : '') + '</span><span class="small">' + (j.a == null ? '' : inr(j.a) + ' / ' + inr(j.t)) + ' <b class="' + cls(j.p) + '">' + (j.p == null ? '' : j.p + '%') + '</b></span></li>'; }).join('') + '</ul></div>' +
-    '<p class="tiny muted">Rules from the October 2026 incentive letter. Final payout is checked by the owner (attendance and policy deductions are not in the app).</p>';
+    '<p class="tiny muted">Rules from the Nov\'26 incentive letter. Final payout is checked by the owner (shortage and other policy deductions are not in the app).</p>';
 }
 on(/^\/kamai$/, function () {
   return call('kamai', { date: q('date') || '' }).then(function (r) { $app.innerHTML = '<h2>💰 ' + T('Meri Kamai', 'मेरी कमाई') + '</h2>' + kamaiView(r); });
@@ -1290,10 +1294,11 @@ on(/^\/offers$/, function () {
       if (o.agg) prog = '<p class="small" style="margin:6px 0"><b>' + o.agg.done + ' of ' + o.agg.stores + '</b> stores complete' + (o.agg.overdue ? ' <span class="tag off">' + o.agg.overdue + ' overdue</span>' : '') + '</p>';
       else (o.mine || []).forEach(function (m) { prog += '<p class="small" style="margin:6px 0">' + ((o.mine || []).length > 1 ? '<b>' + h(m.name) + '</b><br>' : '') + (o.my_understood ? '' : '<span class="tag new">Tap Details to confirm you understood</span> ') + stepPills(m) + (m.overdue ? ' <span class="tag off">Overdue</span>' : '') + '</p>'; });
       var todo = !o.my_understood && !o.agg && !o.hidden;
+      var bulk = todo && can('offer_understand') && o.status !== 'draft' ? '<label class="bigtick"><input type="checkbox" class="bulk-u" value="' + o.id + '"> ' + T('Select: I understood this offer', 'चुनें: मैंने ऑफ़र समझ लिया') + '</label>' : '';
       return '<div class="card ' + (todo || (o.agg && o.agg.done < o.agg.stores) ? 'hl' : '') + '"><div class="row-between"><b>' + h(o.title) + '</b>' + (o.live ? '<span class="tag ok">Live</span>' : '<span class="tag new">From ' + dLabel(o.start_date) + '</span>') + '</div>' +
         '<p class="small muted" style="margin:2px 0">' + (o.scheme_type ? h(o.scheme_type) + ' · ' : '') + dLabel(o.start_date) + ' to ' + dLabel(o.end_date) + (o.confirm_by ? ' · confirm by <b>' + dLabel(o.confirm_by) + '</b>' : '') + '</p>' +
         (o.summary ? '<p class="small" style="margin:4px 0">' + h(o.summary) + '</p>' : '') + '<p style="margin:4px 0">' + flagTags(o) + '</p>' + prog +
-        '<div class="row-between"><span class="tiny muted">' + (o.files.length ? '📎 ' + o.files.length + ' poster/file' + (o.files.length > 1 ? 's' : '') : '') + (o.has_sheet ? ' · 📄 product list' : '') + '</span><button class="primary sm" data-go="/offer?id=' + o.id + '">ⓘ ' + T('Details', 'विवरण') + '</button></div></div>';
+        '<div class="row-between"><span class="tiny muted">' + (o.files.length ? '📎 ' + o.files.length + ' poster/file' + (o.files.length > 1 ? 's' : '') : '') + (o.has_sheet ? ' · 📄 product list' : '') + '</span><button class="primary sm" data-go="/offer?id=' + o.id + '">ⓘ ' + T('Details', 'विवरण') + '</button></div>' + bulk + '</div>';
     };
     var tpl = '<a class="btn sm" href="Offer_Template.xlsx" download="Offer_Template.xlsx">⬇ Download Excel template</a>';
     $app.innerHTML = '<div class="row-between"><h2>🏷️ ' + T('Offers board', 'ऑफ़र') + '</h2>' + (can('offer_status') ? '<button class="sm" data-go="/offers-status">📊 ' + T('Store status', 'स्टोर स्टेटस') + '</button>' : '') + '</div>' +
@@ -1301,6 +1306,7 @@ on(/^\/offers$/, function () {
         '<label>Excel file (.xlsx)<input type="file" id="ximp" accept=".xlsx,.csv"></label><label class="chk"><input type="checkbox" id="xpub"> Publish to stores immediately (otherwise saved as drafts)</label><div id="xprev"></div>' +
         '<div class="row-between"><button class="sm" id="xcheck">1. Check file</button><button class="primary sm" id="ximport" disabled>2. Import</button></div></div></details>' : '') +
       ((r.drafts || []).length ? '<h4 class="sec">Drafts (stores cannot see these)</h4><div class="card">' + (function () { var ids = {}; r.drafts.forEach(function (o) { if (o.import_id) ids[o.import_id] = 1; }); return Object.keys(ids).map(function (i) { return '<button class="sm primary" data-pubimp="' + i + '">🚀 Publish all drafts of import #' + i + '</button> '; }).join(''); })() + '<ul class="list">' + r.drafts.map(function (o) { return '<li><span><b>' + h(o.title) + '</b><br><span class="tiny muted">' + o.files.length + ' poster/file · ' + (o.has_sheet ? 'product list' : 'no product list') + '</span></span><button class="sm" data-go="/offer?id=' + o.id + '">Open</button></li>'; }).join('') + '</ul></div>' : '') +
+      (function () { var nT = (r.rows || []).filter(function (o) { return o.loop && !o.my_understood && !o.agg && !o.hidden; }).length; return nT > 1 && can('offer_understand') ? '<div class="bulkbar" id="bulkbar"><label class="bigtick"><input type="checkbox" id="bulkall"> ' + T('Select all (' + nT + ')', 'सब चुनें') + '</label><button class="primary" id="bulkgo" disabled>✔ Understood</button></div>' : ''; })() +
       ((r.rows || []).length ? (r.rows || []).map(card).join('') : '<div class="card">' + empty('No live offers') + '</div>') +
       ((r.pricelists || []).length ? '<h4 class="sec">' + T('Pricelists', 'प्राइसलिस्ट') + '</h4><div class="card"><ul class="list">' + r.pricelists.map(function (p) { return '<li><a href="#" data-go="/pricelist?id=' + p.id + '"><b>' + h(p.name) + '</b><br><span class="tiny muted">' + h(p.store_label) + ' · ' + p.rows + ' rows</span></a><span class="muted">›</span></li>'; }).join('') + '</ul></div>' : '') +
       ((r.proposed || []).length ? '<h4 class="sec">Proposed offers</h4>' + (r.proposed || []).map(function (o) { return '<div class="card"><b>' + h(o.title) + '</b><p class="small">' + h(o.terms) + '</p>' + (can('offers_admin') ? '<button class="sm primary" data-ap="' + o.id + '">Approve</button> <button class="sm danger" data-rj="' + o.id + '">Reject</button>' : '<span class="tag new">Waiting for owner</span>') + '</div>'; }).join('') : '') +
@@ -1308,6 +1314,7 @@ on(/^\/offers$/, function () {
         '<label>Poster (PDF or JPG)<input type="file" name="pfile" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"></label><label>Title (optional)<input name="title" placeholder="e.g. Bra category"></label><button class="primary block">⬆ Upload poster</button></form></details>' : '') +
       (mayAdd ? '<details class="card" id="addoffer"><summary>＋ ' + (ho ? 'Add one scheme by hand' : 'Propose an offer') + '</summary><form id="of" class="stack mt">' + offerFormHtml(null) + cam('cr', 'offer', 'Offer creative (optional)') + '<button class="primary block">' + (ho ? 'Save and publish' : 'Send for approval') + '</button></form></details>' : '');
     (r.rows || []).forEach(function (o) { if (!o.loop && o.creative_photo_id) showPhoto(o.creative_photo_id, 'oc' + o.id); });
+    offersBulkWire();
     all('[data-rd]').forEach(function (b) { b.onclick = function () { call('readOffer', { id: b.getAttribute('data-rd') }).then(function () { route(); }).catch(fail); }; });
     all('[data-ap]').forEach(function (b) { b.onclick = function () { call('approveOffer', { id: b.getAttribute('data-ap') }).then(function () { toast('Approved'); route(); }).catch(fail); }; });
     all('[data-rj]').forEach(function (b) { b.onclick = function () { call('approveOffer', { id: b.getAttribute('data-rj'), ok: false }).then(function () { route(); }).catch(fail); }; });
@@ -1372,7 +1379,7 @@ on(/^\/offer$/, function () {
             } else html += '<label class="chk"><input type="checkbox" data-st="' + k + '" data-store="' + m.store_id + '"' + (st.done ? ' checked disabled' : dis) + '> ' + T(OFFER_TICK_TEXT[k][0], OFFER_TICK_TEXT[k][1]) + '</label>' + (st.done ? by(st) : '');
           });
           return html + '<p class="small" style="margin:10px 0 0">' + (m.done ? '<span class="tag ok">✓ All steps done for ' + h(m.name) + '</span>' : stepPills(m)) + '</p><p class="tiny muted">Understood by ' + s.understood.n + ' of ' + s.understood.total + (s.understood.names.length ? ': ' + h(s.understood.names.join(', ')) : '') + (s.understood.pending && s.understood.pending.length && !s.understood.done ? '. Waiting: ' + h(s.understood.pending.join(', ')) : '') + '</p>';
-        }).join('') + '<p class="tiny muted">Ticks are saved with your name and time and cannot be undone. If HO changes this scheme, the ticks start again.</p></div>';
+        }).join('') + (canStore ? '<button class="primary block big hidden" id="tickall" style="margin-top:10px">☑ ' + T('Tick all remaining', 'बाकी सब टिक करें') + '</button>' : '') + '<p class="tiny muted">Ticks are saved with your name and time and cannot be undone. If HO changes this scheme, the ticks start again.</p></div>';
     }
     var statusCard = o.hidden && ho ? '<div class="card"><p class="small"><b>Hidden from stores</b> (Is Active = N). No store sees this scheme and no store steps are tracked. Tick Is active in Edit scheme to show it.</p></div>' : '';
     if (o.stores_status) statusCard = '<div class="card"><h4 style="margin:0 0 6px">📊 ' + T('Store status', 'स्टोर स्टेटस') + (o.agg ? ' · ' + o.agg.done + '/' + o.agg.stores + ' done' : '') + '</h4>' + statusTable(o.stores_status) + (o.rule === 'all' ? '<p class="tiny muted">Rule: every manager and staff must tick "understood".</p>' : '<p class="tiny muted">Rule: one person ticking "understood" is enough.</p>') + '</div>';
@@ -1390,6 +1397,13 @@ on(/^\/offer$/, function () {
     bindViewPhotos();
     all('[data-dl]').forEach(function (b) { b.onclick = function () { b.disabled = true; call('offerFile', { id: b.getAttribute('data-dl') }).then(function (x) { b.disabled = false; if (x.error) return toast(x.error, 'err'); openDataFile(x.data, x.name); if (store) setTimeout(route, 400); }).catch(function (e) { b.disabled = false; fail(e); }); }; });
     all('[data-rmf]').forEach(function (b) { b.onclick = function () { if (confirm('Remove this file from the offer?')) call('removeOfferFile', { id: b.getAttribute('data-rmf') }).then(function () { route(); }).catch(fail); }; });
+    (function () { var b = $('tickall'); if (!b) return; var left = all('[data-st]').filter(function (c) { return !c.checked && (c.getAttribute('data-st') === 'understood' || c.getAttribute('data-store')); });
+      if (left.length < 2) return; b.classList.remove('hidden'); b.textContent = '☑ Tick all remaining (' + left.length + ')';
+      b.onclick = function () { var names = left.map(function (c) { var k = c.getAttribute('data-st'); return '• ' + (k === 'understood' ? 'I understood this offer' : OFFER_TICK_TEXT[k] ? OFFER_TICK_TEXT[k][0] : k); });
+        if (!confirm('Confirm all of these?\n' + names.join('\n'))) return; b.disabled = true;
+        var u = left.some(function (c) { return c.getAttribute('data-st') === 'understood'; }) ? call('offerUnderstood', { id: o.id }) : Promise.resolve();
+        u.then(function () { var items = left.filter(function (c) { return c.getAttribute('data-store'); }).map(function (c) { return { id: o.id, step: c.getAttribute('data-st'), store_id: c.getAttribute('data-store') }; }); return items.length ? call('offerConfirmMany', { items: items }) : { done: 0, failed: [] }; })
+          .then(function (r) { toast('Saved' + (r.failed && r.failed.length ? ', ' + r.failed.length + ' not saved: ' + r.failed[0].error : ''), r.failed && r.failed.length ? 'err' : 'ok'); route(); }).catch(function (e) { b.disabled = false; fail(e); }); }; })();
     all('[data-st]').forEach(function (c) {
       c.onchange = function () {
         var st = c.getAttribute('data-st'), msg = OFFER_TICK_TEXT[st] ? 'Confirm: ' + OFFER_TICK_TEXT[st][0].toLowerCase() + '?' : '';
@@ -1667,6 +1681,7 @@ on(/^\/audit$/, function () {
     var num = function (nm) { return '<input name="' + nm + '" inputmode="numeric" style="width:70px;text-align:right">'; };
     var stockT = '<div class="tablewrap"><table><tr><th>Brand</th><th class="r">System</th><th class="r">Physical</th><th class="r">Diff</th></tr>' + f.brands.map(function (b, i) { return '<tr><td>' + h(b) + '<input type="hidden" name="sb_' + i + '" value="' + h(b) + '"></td><td class="r">' + num('ss_' + i) + '</td><td class="r">' + num('sp_' + i) + '</td><td class="r" id="sd_' + i + '"></td></tr>'; }).join('') +
       '<tr><td><b>Total</b></td><td class="r" id="st_s"></td><td class="r" id="st_p"></td><td class="r" id="st_d"></td></tr></table></div>';
+    stockT = '<button type="button" class="sm" id="aprefill">📦 Fill from store manager\'s stock count</button>' + stockT;
     var top5 = '<h4 class="sec">Top 5 mismatch styles</h4><div class="tablewrap"><table><tr><th>Style</th><th>Brand</th><th class="r">Sys</th><th class="r">Phy</th></tr>' + [0, 1, 2, 3, 4].map(function (i) { return '<tr><td><input name="ts_' + i + '" placeholder="Style"></td><td><select name="tb_' + i + '">' + opt([['', '']].concat(f.brands.map(function (b) { return [b, b]; })), '') + '</select></td><td class="r">' + num('tsy_' + i) + '</td><td class="r">' + num('tph_' + i) + '</td></tr>'; }).join('') + '</table></div>';
     var sec11 = f.open.length ? f.open.map(function (a) { return '<div class="chk"><span class="q">' + h(a.item) + '</span><span class="small muted"> ' + dLabel(a.date) + (n(a.carried) ? ', carried ' + a.carried + 'x' : '') + (a.remark ? '. ' + h(a.remark) : '') + '</span>' + chips('c_' + a.id, [['closed', 'Closed'], ['open', 'Still open']], 'open') + '<input name="cr_' + a.id + '" placeholder="Remark (optional)" style="margin-top:6px"></div>'; }).join('') : empty('No open actions from earlier audits');
     $app.innerHTML = '<h2>📝 Store audit</h2><div id="gps" class="small"></div><div class="filters">' + storePicker('ast', f.store.id) + '<label>Date<input type="date" id="adt" value="' + f.date + '" max="' + S.today + '"></label></div>' +
@@ -1678,6 +1693,7 @@ on(/^\/audit$/, function () {
       '<h4 class="sec">Audit history</h4><div class="card"><ul class="list">' + (past.length ? past.map(function (a) { return '<li' + (a.kind === 'checklist' ? ' data-go="/audit/view/' + a.id + '" style="cursor:pointer"' : '') + '><span>' + h(a.store) + '<br><span class="small muted">' + dLabel(a.date) + ' · ' + h(a.auditor_name) + (a.kind === 'old' ? ' · old format' : ' · ' + n(a.new_actions) + ' new, ' + n(a.closed_actions) + ' closed' + (n(a.mismatch) ? ', stock diff ' + a.mismatch : '')) + '</span></span><span class="pill ' + cls(a.pct) + '">' + a.pct + '%</span></li>'; }).join('') : empty('No audits yet')) + '</ul></div>';
     getGeo('gps');
     var nav = function () { go('/audit?store=' + ($('ast') ? $('ast').value : f.store.id) + '&date=' + $('adt').value); }; if ($('ast')) $('ast').onchange = nav; $('adt').onchange = nav;
+    if ($('aprefill')) $('aprefill').onclick = function () { auditPrefill(f); };
     var fm = $('af');
     var calc = function () {
       var d = formData(fm), y = 0, no = 0, acts = [], ts = 0, tp = 0, td = 0, any = false;
@@ -1838,7 +1854,7 @@ on(/^\/admin$/, function () {
         '<details class="card"><summary>Paste targets CSV</summary><textarea id="tcsv" rows="5" placeholder="period_type,period_id,store_code,username,amount&#10;month,2026-11,KN,,1200000&#10;jc,2026-11-JC1,KN,,384000"></textarea><button class="sm navy mt" id="tc">Import CSV</button></details>';
     } else if (tab === 'rules') {
       var groups = {}; (r.rules || []).forEach(function (x) { var k = x.rule_type + '|' + (x.slab_group || x.name); (groups[k] = groups[k] || []).push(x); });
-      body = '<p class="small muted">From the October 2026 incentive letter and the target sheets. Edit amounts and slabs in the <a target="_blank" href="' + h(r.sheetUrl) + '">Rules tab of the Sheet</a>.</p>' + Object.keys(groups).map(function (k) {
+      body = '<p class="small muted">From the Nov\'26 incentive letter and the target sheets. Edit amounts and slabs in the <a target="_blank" href="' + h(r.sheetUrl) + '">Rules tab of the Sheet</a>.</p>' + Object.keys(groups).map(function (k) {
         var g = groups[k]; return '<div class="card"><div class="row-between"><b>' + h(g[0].slab_group || g[0].name) + '</b><span class="tag">' + h(g[0].rule_type) + '</span></div><table>' + g.slice(0, g[0].rule_type === 'per_piece' ? 80 : 20).map(function (x) { return '<tr><td class="small">' + h(x.name) + (x.store_codes ? ' <span class="tiny muted">' + h(x.store_codes) + '</span>' : '') + '</td><td class="r small"><b>' + (['jc_pct', 'qty_pct', 'vch_daily', 'keyman'].indexOf(x.rule_type) >= 0 ? x.amount + '%' : x.rule_type === 'low_ach' ? 'x ' + x.amount + '%' : '₹' + x.amount) + '</b></td></tr>'; }).join('') + '</table>' + (g[0].note ? '<p class="tiny muted">' + h(g[0].note) + '</p>' : '') + '</div>';
       }).join('');
     } else {
@@ -1857,7 +1873,7 @@ on(/^\/admin$/, function () {
 }, 'admin');
 
 // ---------- Targets (v29): store + month, month / JC / day editable with Save and Freeze, importer, old sales upload, suggestions ----------
-var TG_TABS = [['plan', 'Set targets'], ['import', 'Import Excel'], ['old', 'Upload old sales'], ['suggest', 'Suggestions']];
+var TG_TABS = [['plan', 'Set targets'], ['people', '👥 Staff targets'], ['review', '📊 Review & KPI'], ['import', 'Import Excel'], ['old', 'Upload old sales'], ['suggest', 'Suggestions']];
 function tgNum(s) { var n = Number(String(s == null ? '' : s).replace(/[,₹\s%]/g, '')); return isFinite(n) ? n : 0; }
 function tgLock(f) { return f ? '<span class="pill mid" title="Frozen">🔒</span>' : ''; }
 function tgBasis(b) { return b ? '<span class="tiny muted">' + h(b) + '</span>' : ''; }
@@ -1877,6 +1893,8 @@ on(/^\/targets$/, function () {
   var month = /^\d{4}-\d{2}$/.test(q('month')) ? q('month') : S.today.slice(0, 7), sid = q('store') || '', tab = q('tab') || 'plan';
   return call('targetsOverview', { month: month }).then(function (ov) {
     var stores = ov.stores, head = tgHead(month, sid, tab, stores);
+    if (tab === 'people') return tgPeople(month, sid, tab, ov, head);
+    if (tab === 'review') return tgReview(month, sid, tab, ov, head);
     if (tab === 'import') return tgImport(month, sid, tab, ov, head);
     if (tab === 'old') return tgOld(month, sid, tab, ov, head);
     if (tab === 'suggest') return tgSuggest(month, sid, tab, ov, head);
@@ -1967,7 +1985,19 @@ function tgParseBook(fname, sheets) {
     });
     return out;
   }
-  out.notes.push('Not recognised: ' + fname + ' (expected a "... Target Tracker" workbook or the "Target for ..." list)'); return out;
+  var st = sheets.filter(function (s) { return s.rows[0] && /^store$/i.test(String(s.rows[0][0]).trim()) && s.rows[0].some(function (c) { return /^jc ?1$/i.test(String(c).trim()); }); })[0];
+  if (st) { // v40 simple template: Store, Month, Total target, JC1..JC3 (value or %), MON..SUN weights
+    out.kind = 'simple'; var hd = st.rows[0].map(function (c) { return String(c).trim().toLowerCase(); }), col = function (re) { for (var i = 0; i < hd.length; i++) if (re.test(hd[i])) return i; return -1; };
+    var cM = col(/^month$/), cT = col(/total|target/), cJ = [col(/^jc ?1$/), col(/^jc ?2$/), col(/^jc ?3$/)], DW = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    st.rows.slice(1).forEach(function (r) {
+      if (!r[0] || /total/i.test(r[0])) return; var mo = /^\d{4}-\d{2}/.test(String(r[cM] || '')) ? String(r[cM]).slice(0, 7) : tgMonthOf(r[cM]) || tgMonthOf(fname); var tot = tgNum(r[cT]); if (!mo) { out.notes.push('No month for ' + r[0]); return; }
+      if (tot) out.items.push({ store: r[0], period_id: mo, amount: tot, label: 'month' });
+      cJ.forEach(function (c, k) { if (c < 0) return; var raw = String(r[c] == null ? '' : r[c]), v = tgNum(raw); if (!v) return; var isPct = /%/.test(raw) || (v > 0 && v <= 1.5); var pc = /%/.test(raw) ? v : v <= 1.5 ? v * 100 : 0, am = isPct ? Math.round(tot * pc / 100) : Math.round(v); if (am) out.items.push({ store: r[0], period_id: mo + '-JC' + (k + 1), amount: am, pct: isPct ? pc : (tot ? Math.round(am * 10000 / tot) / 100 : ''), label: 'JC' + (k + 1) }); });
+      var w = {}; DW.forEach(function (d) { var c = hd.indexOf(d); if (c >= 0 && tgNum(r[c])) w[d.toUpperCase()] = tgNum(r[c]) > 1 ? tgNum(r[c]) / 100 : tgNum(r[c]); }); if (Object.keys(w).length === 7) out.weights.push({ store: r[0], w: w });
+    });
+    return out;
+  }
+  out.notes.push('Not recognised: ' + fname + ' (expected a "... Target Tracker" workbook, the "Target for ..." list or the simple Store template)'); return out;
 }
 /** Months that have a month target but no JC rows get JC rows from the store's latest tracker JC shares (Oct % for Nov). */
 function tgDeriveJc(parsed) {
@@ -1982,8 +2012,21 @@ function tgDeriveJc(parsed) {
 }
 function tgImport(month, sid, tab, ov, head) {
   $app.innerHTML = head + '<div class="card stack"><b>Import targets from Excel</b><p class="small muted">Choose the "Target for Nov\'26" list and/or the store tracker workbooks (K Nagar Oct Target Tracker 2026.xlsx and so on). You see a preview first; nothing is saved until you press Save. Frozen rows are never overwritten. Months with only a month total get JC rows from the store\'s last tracker % (Oct % for Nov).</p>' +
-    '<input type="file" id="tgf" accept=".xlsx,.csv" multiple><div id="tgprev" class="small"></div></div>';
+    '<div class="btnrow"><button class="sm" id="tgtpl">⬇ Simple store template (CSV): total, JC value or %, weekday weights</button></div>' +
+    '<input type="file" id="tgf" accept=".xlsx,.csv" multiple><div id="tgprev" class="small"></div></div>' +
+    (can('staff_plan_admin') ? '<div class="card stack"><b>Import staff weightage (executive-wise) ' + ib('staff_weight') + '</b><p class="small muted">Like the "JC Cyclewise tgt" sheet: columns <b>Location</b> (store), <b>Salesperson</b>, <b>PER PRSN</b> (weight / share). Optional: <b>JC1</b>, <b>JC2</b>, <b>JC3</b> weights and <b>Week off</b> (Mon..Sun). Saved for ' + monthLabel(month) + '. Preview first.</p>' +
+      '<div class="btnrow"><button class="sm" id="swtpl">⬇ Weightage template (CSV)</button></div><input type="file" id="swf" accept=".xlsx,.csv"><div id="swprev" class="small"></div></div>' : '');
   tgWire(month, sid, tab); var payload = null;
+  $('tgtpl').onclick = function () { download('Store_Target_Template.csv', 'Store,Month,Total target,JC1,JC2,JC3,MON,TUE,WED,THU,FRI,SAT,SUN\nKamla Nagar,' + month + ',1350000,33%,34%,33%,0.12,0.13,0.13,0.14,0.15,0.16,0.17\nMahagun,' + month + ',800000,264000,268000,268000,,,,,,,\n'); };
+  if ($('swtpl')) $('swtpl').onclick = function () { download('Staff_Weightage_Template.csv', 'Location,Salesperson,PER PRSN,JC1,JC2,JC3,Week off\nKamla Nagar,Reena,0.15,,,,Tue\nKamla Nagar,Rishabh,0.12,0.10,0.12,0.14,Wed\n'); };
+  if ($('swf')) $('swf').onchange = function () {
+    var f = this.files[0]; if (!f) return; $('swprev').textContent = 'Reading...';
+    readSheetFile(f).then(function (sh) { var rows = swRows(sh); if (!rows.length) { $('swprev').innerHTML = '<div class="card">No "Salesperson" column found.</div>'; return; }
+      return call('importStaffPlan', { month: month, rows: rows, dryRun: 1 }).then(function (r) {
+        $('swprev').innerHTML = '<p>' + r.matched + ' people matched.' + (r.skipped.length ? '<br><span class="low-t">Not matched (not saved): ' + h(r.skipped.join('; ')) + '</span>' : '') + '</p>' + (r.matched ? '<button class="primary block" id="swsave">Save weightage for ' + r.matched + ' people</button>' : '');
+        if ($('swsave')) $('swsave').onclick = function () { call('importStaffPlan', { month: month, rows: rows }).then(function (x) { toast('Saved ' + x.saved); $('swprev').innerHTML = '<div class="card" style="border-color:var(--good)">Saved ' + x.saved + ' people. See the Staff targets tab.</div>'; }).catch(fail); };
+      }); }).catch(fail);
+  };
   var show = function (r, saved) {
     var tb = r.rows.map(function (x) { return '<tr><td>' + h(x.store) + '</td><td>' + h(x.period_id) + '</td><td class="r">' + (x.old == null ? '' : inr(x.old)) + '</td><td class="r"><b>' + inr(x.amount) + '</b></td><td>' + (x.frozen && !x.same ? '🔒 skipped (frozen)' : x.same ? 'same' : x.past ? '🕘 past month, not saved unless ticked below' : x.old == null ? 'new' : 'changes') + ' <span class="tiny muted">' + h(x.label) + '</span></td></tr>'; }).join('');
     $('tgprev').innerHTML = (r.unmatchedStores.length ? '<div class="card" style="border-color:var(--low)"><b>Stores not found: ' + h(r.unmatchedStores.join(', ')) + '</b><br>Not saved. Add or fix them in Admin > Stores first (the store list is never changed here).</div>' : '') +
@@ -2357,6 +2400,138 @@ on(/^\/phase2$/, function () {
 
 // ---------- start ----------
 function applyBoot(r) { S.notes = r.notes || null; S.user = r.user; S.perms = r.perms; S.stores = r.stores; S.today = r.today; S.lists = r.lists; S.lang = r.lang || 'en'; S.multi = !!r.speed; }
+// ================= v40 (28 Nov 2026): staff targets by weightage x days, review & KPI, manager stock count, Nov'26 letter help =================
+HELP_DEF = HELP_DEF.concat([
+  { key: 'inc_wow_bill', title: 'WOW bills', title_hi: 'वाओ बिल', means: 'Aapka ek bill bada ho to har bill ka paisa: Baby Wow Rs 4,000+ = Rs 20, Mini Wow Rs 6,500+ = Rs 50, Wow Rs 10,000+ = Rs 100, Super Wow Rs 15,000+ = Rs 200.', how: 'Har bill jiske owner aap ho, uska poora amount dekha jaata hai. Ek bill ko sirf sabse upar wala slab milta hai.', example: 'Bill Rs 11,200 = Wow = Rs 100.', tip: 'Set aur premium range dikhakar bill bada karo.' },
+  { key: 'inc_jc_pct', title: 'JC cycle incentive', title_hi: 'जेसी साइकिल इंसेंटिव', means: 'Har JC (10 din) mein STORE apne JC target ka 95% kare to aapki apni JC sale ka 0.30%, 100% par 0.40%, 110% par 0.50%. (Nov\'26 letter: store level team incentive.)', how: 'Store JC sale ÷ store JC target × 100 = slab. Paisa = aapki apni JC sale × slab %.', example: 'Store 102% (slab 0.40%), aapki JC sale Rs 1,20,000 = Rs 480.', tip: 'Poori team milkar store ka JC target poora kare, tabhi sabko milta hai.' },
+  { key: 'inc_vch_daily', title: 'Daily voucher incentive', title_hi: 'रोज़ का वाउचर इंसेंटिव', means: 'Roz ka chhota bonus: jis din aapke bills ki ginti (vouchers) aur aapki sale dono us din ke target se upar hon, us din ki aapki sale ka 0.5% milta hai. Dhyan do: ye Nov\'26 incentive letter mein NAHI hai, purane rules se chal raha hai; Admin ise band kar sakte hain.', how: 'Har store ki ek table hai (Stores > vch_targets, purani Vch. Incentive sheet se): us din store mein jitne log present, us hisaab se har ek ka bill target aur value target (kam log = zyada target). Aapke apne bills >= bill target AUR aapki apni sale >= value target → us din ki aapki sale × 0.5%. Har din alag se check hota hai.', example: 'Target 6 bills aur Rs 12,000. Aapne 7 bills, Rs 15,000 kiye = Rs 75. Agar 5 bills hi hue to us din 0.', tip: 'Har walk-in ko bill tak le jao; chhote bill bhi ginti badhate hain.' },
+  { key: 'inc_qty_pct', title: 'IMP pieces', title_hi: 'आईएमपी पीस', means: 'IMP pieces par aapki IMP sale ka %: 35 pcs tak 0.6%, 45 se upar 0.9%, 50 se upar 1.2%, 60 se upar 1.5%.', how: '10% se zyada discount wale bill nahi gine jaate. Rs 200 se kam ke 2 piece = 1 piece.', example: '52 pcs, IMP sale Rs 30,000 = 1.2% = Rs 360.', tip: 'Pack aur combo offer batao.' },
+  { key: 'inc_unit_slab', title: 'Per piece by price (Fablush, Vieviana, Nightwear)', title_hi: 'प्रति पीस इंसेंटिव', means: 'Har piece ke daam ke hisaab se Rs: jaise Fablush / Vieviana Rs 901-1200 = Rs 30 per piece. Nightwear ki alag list.', how: 'Fablush / Vieviana: 10% se zyada discount wala bill nahi ginta. Nightwear: 10-30% discount = aadha, 30-50% = ek tihai.', example: 'Vieviana bra Rs 1,100 x 2 = Rs 60.', tip: 'Premium piece pehle dikhao.' },
+  { key: 'inc_per_piece', title: 'Flat rate per piece', title_hi: 'फ्लैट प्रति पीस', means: 'Letter ki list wale items par har piece ka fixed Rs.', how: 'Aapke bill ke matching items × Rs per piece.', example: '3 pcs × Rs 10 = Rs 30.', tip: '' },
+  { key: 'inc_low_ach', title: 'Below 90% rule', title_hi: '90% से कम', means: 'Aapka apna achievement 90% se kam ho to aapka personal incentive aadha (50%) ho jaata hai.', how: 'Aapki month sale ÷ aapka month-till-today target. Store rewards par ye nahi lagta.', example: 'Personal Rs 2,000, achievement 85% = Rs 1,000.', tip: 'Roz ka required number dekho aur 90% se upar raho.' },
+  { key: 'inc_store_dept', title: 'Mens department (store)', title_hi: 'मेन्स डिपार्टमेंट', means: 'Store ka mens target (thermal aur promo socks chhod kar) poora ho to team ko: MK & BW 75 pcs / Rs 40,000 = Rs 500; BR & KN 200 pcs / Rs 1 lakh = Rs 750, 300 pcs / Rs 1.5 lakh = Rs 1,500.', how: 'Pieces YA amount, jo pehle ho. Paisa salespeople mein barabar.', example: 'KN 210 pcs = Rs 750 ÷ 6 log.', tip: '' },
+  { key: 'inc_keyman', title: 'Keyperson award', title_hi: 'की-पर्सन अवार्ड', means: 'Store month target ka 95% = store target × 0.2%; 100% = × 0.5%. Key person (Users tab key_share) mein baanta jaata hai.', how: 'Store month sale ÷ store month target.', example: 'Target 9.5 lakh, 100% = Rs 4,750.', tip: '' },
+  { key: 'inc_wow_day', title: 'WOW day', title_hi: 'वाओ डे', means: 'Ek din mein month target ka lagbhag 8% bik jaaye to team party Rs 750.', how: 'Day sale > month target × 2.5 ÷ month ke din (ya Rules mein from_val %).', example: 'Target 8 lakh, 30 din: Rs 66,667 se upar.', tip: '' },
+  { key: 'inc_wow_week', title: 'WOW week', title_hi: 'वाओ वीक', means: 'JC ke end par store MTD 110% se upar = Rs 500, 120% se upar = Rs 1,000 (team).', how: 'Store month-till-JC-end sale ÷ us din tak ka target.', example: '', tip: '' },
+  { key: 'inc_store_min', title: 'Store minimum 65%', title_hi: 'स्टोर कम से कम 65%', means: 'Nov\'26 letter: store month mein apne target ka 65% bhi na kare to store aur staff kisi ko koi incentive nahi.', how: 'Month end par store sale ÷ store month target. Mahine ke beech yahan sirf warning dikhti hai.', example: 'Target 10 lakh, sale 6.2 lakh = 62% = incentive 0.', tip: 'Store slow ho to sab milkar weekend par push karo.' },
+  { key: 'inc_att_penalty', title: 'Weekend absence', title_hi: 'वीकेंड छुट्टी', means: 'Friday ki chhutti Rs 100, Saturday / Sunday Rs 200 kat-te hain (half day aadha). Admin ne on kiya ho tabhi.', how: 'Admin-approved Absent / Half day din.', example: 'Sunday absent = -Rs 200.', tip: 'Weekend par chhutti pehle se approve karao.' },
+  { key: 'staff_weight', title: 'Weightage (target split)', title_hi: 'वेटेज', means: 'Store ke roz ke target ka 90% us din kaam karne walon mein unke weightage ke hisaab se baanta jaata hai. Weightage JC-wise alag bhi ho sakta hai.', how: 'Aapka din ka target = store din target × 90% × aapka weight ÷ (us din present sabka weight). Half day = aadha weight. Week off / chhutti = us din target nahi.', example: 'Din target Rs 30,000 → pool Rs 27,000. 3 log weight 0.4, 0.3, 0.3 → Rs 10,800, 8,100, 8,100.', tip: '' },
+  { key: 'staff_days', title: 'Days and other store', title_hi: 'दिन और दूसरा स्टोर', means: 'Jitne din aap kaam karte ho, utne din ka target. Standard week off (mahine mein 4-5) par target nahi. Kisi din doosre store mein kaam kiya to us din us store ka din pool ÷ wahan ke log aapka target, aur wahan ki sale aapki.', how: 'Aage ke din plan se (week off chhod kar), beete din attendance se.', example: 'Rohini din pool Rs 24,000, wahan 4 log = Rs 6,000 aapka.', tip: '' },
+  { key: 'review_kpi', title: 'Review: Good / Average / Poor', title_hi: 'रिव्यू', means: 'Aapka achievement store ke average achievement se 3% upar = Good, 3% neeche = Poor, beech mein Average.', how: 'BS = pieces ÷ bills, ASP = sale ÷ pieces, ATV = sale ÷ bills, Avg/day = sale ÷ kaam ke din, Share = aapki sale ÷ team sale.', example: '', tip: '' },
+  { key: 'stock_count', title: 'Stock count', title_hi: 'स्टॉक गिनती', means: 'Brand-wise system stock (Fusion) aur physical gini hui stock. Diff = physical - system. Top 5 sabse zyada farak wale styles.', how: 'Mismatch = sab brands ka |diff| jod kar.', example: 'System 120, physical 117 = -3.', tip: 'Har hafte ek baar gino; farak turant HO ko batao.' }
+]);
+var WOD = [['', '—'], ['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun'], ['none', 'No off']];
+function v40Rs(v) { return v == null ? '<span class="muted">—</span>' : inr(v); }
+function v40P(p) { return p == null ? '<span class="muted">—</span>' : '<b class="' + cls(p) + '">' + p + '%</b>'; }
+/** Staff targets & weightage tab (Targets panel). */
+function tgPeople(month, sid, tab, ov, head) {
+  if (!sid) { $app.innerHTML = head + '<div class="card">' + empty('Pick a store above to see staff targets, weightage and week offs.') + '</div>'; tgWire(month, sid, tab); return; }
+  return Promise.all([call('staffPlan', { store_id: sid, month: month }), call('targetModes', {}).catch(function () { return {}; })]).then(function (x) {
+    var r = x[0], md = x[1] || {}, ed = r.canEdit, money = r.money;
+    var inp = function (nm, v, w) { return ed ? '<input name="' + nm + '" value="' + h(v === '' || v == null ? '' : v) + '" inputmode="decimal" style="width:' + (w || 62) + 'px;text-align:right">' : h(v === '' || v == null ? '—' : v); };
+    var th = '<tr><th>Name</th><th class="r">Weight ' + ib('staff_weight') + '</th>' + r.jcs.map(function (j) { return '<th class="r">' + h(j.name.split(' ')[0]) + ' wt</th>'; }).join('') + '<th>Week off</th><th class="r">Offs</th><th class="r">Avail. days</th><th class="r">Worked ' + ib('staff_days') + '</th><th class="r">Other store</th>' + (money ? '<th class="r">Month ₹</th>' + r.jcs.map(function (j) { return '<th class="r">' + h(j.name.split(' ')[0]) + ' ₹</th>'; }).join('') : '') + '</tr>';
+    var rows = r.rows.map(function (p) {
+      return '<tr data-uid="' + p.id + '"><td><b>' + h(p.name) + '</b><br><span class="tiny muted">' + h(p.role) + (p.ownTarget ? ' · own target row' : '') + '</span></td><td class="r">' + inp('weight', p.weight) + '</td>' + r.jcs.map(function (j, i) { return '<td class="r">' + inp('w_jc' + (i + 1), p['w_jc' + (i + 1)], 54) + '</td>'; }).join('') +
+        '<td>' + (ed ? '<select name="week_off">' + opt(WOD, p.week_off) + '</select>' : h(p.week_off || '—')) + '</td><td class="r">' + p.weekOffs + '</td><td class="r">' + p.available + '</td><td class="r">' + p.worked + '</td><td class="r">' + (p.visitDays || '') + '</td>' +
+        (money ? '<td class="r"><b>' + inr(p.month) + '</b></td>' + r.jcs.map(function (j) { return '<td class="r">' + inr((p.jc || {})[j.id]) + '</td>'; }).join('') : '') + '</tr>';
+    }).join('');
+    var tot = money ? '<tr><td><b>Total people</b></td><td colspan="' + (r.jcs.length + 6) + '" class="small muted">' + r.pct + '% of store ' + inr(r.storeMonth) + ' = ' + inr(r.storeMonth * r.pct / 100) + (r.unassigned ? ' · unassigned (days nobody worked) ' + inr(r.unassigned) : '') + '</td><td class="r"><b>' + inr(r.peopleTotal) + '</b></td>' + r.jcs.map(function (j) { return '<td class="r">' + inr(r.jcTotals[j.id]) + '</td>'; }).join('') + '</tr>' : '';
+    var modeCard = md.person_target_mode ? '<div class="card small"><b>How person targets are made:</b> ' + (r.mode === 'days' ? 'store day target × ' + r.pct + '%, shared by weightage among the people who work that day (week off / leave = no target that day; a day at another store = that store\'s pool ÷ people there).' : 'OLD rule: store target × ' + r.pct + '% ÷ number of salespeople (days and weightage not used). Switch below.') +
+      '<br>JC incentive slab by: <b>' + (md.jc_incentive_basis === 'store' ? 'store JC achievement (Nov\'26 letter)' : 'own JC achievement (old)') + '</b>' + (md.store_min ? ' · Store minimum ' + md.store_min + '% rule on' : ' · 65% rule not added yet') +
+      (ed ? '<div class="filters mt"><label>Person target<select id="pmode">' + opt([['days', 'Weightage × days worked (new)'], ['equal', 'Equal split (old)']], r.mode) + '</select></label><label>JC slab by<select id="pjcb">' + opt([['store', 'Store JC % (letter)'], ['person', 'Own JC % (old)']], md.jc_incentive_basis) + '</select></label><label>% to people<input id="ppct" value="' + h(md.person_target_pct) + '" inputmode="decimal" style="width:70px"></label><button class="sm" id="psave">Save settings</button><button class="sm" id="pnov">Nov\'26 letter setup…</button></div>' : '') + '</div>' : '';
+    $app.innerHTML = head + modeCard + '<div class="card tablewrap"><b>' + h(r.store.name) + ' · ' + monthLabel(month) + '</b>' + (money ? '' : '<p class="tiny muted">Rupee targets of the team are shown to Admin only. You see weightage and days.</p>') +
+      '<form id="ppf"><table class="tbl">' + th + rows + tot + '</table>' + (ed ? '<p class="tiny muted">Weight: any numbers (0.35, 35% or 1) — only the ratio between people matters. JC weight blank = same as month weight. Blank weight = store average.</p><button class="primary block">Save weightage and week offs</button>' : '') + '</form></div>' +
+      (money ? '<div class="card"><button class="sm" id="pdays">📅 Day-wise split (who gets what each day)</button><div id="pdl" class="small"></div></div>' : '');
+    tgWire(month, sid, tab);
+    if ($('ppf') && ed) $('ppf').onsubmit = function (e) {
+      e.preventDefault(); var list = all('#ppf tr[data-uid]').map(function (tr) { var o = { user_id: Number(tr.getAttribute('data-uid')) }; Array.prototype.forEach.call(tr.querySelectorAll('input,select'), function (el) { o[el.name] = el.value; }); return o; });
+      call('saveStaffPlan', { month: month, rows: list }).then(function (x) { toast('Saved ' + x.saved + ' people'); route(); }).catch(fail);
+    };
+    if ($('psave')) $('psave').onclick = function () { call('setTargetMode', { person_target_mode: $('pmode').value, jc_incentive_basis: $('pjcb').value, person_target_pct: $('ppct').value }).then(function () { toast('Settings saved'); route(); }).catch(fail); };
+    if ($('pnov')) $('pnov').onclick = function () { call('novLetterSetup', { dryRun: 1 }).then(function (lines) { if (confirm('Nov\'26 letter setup will do this (nothing is deleted):\n\n' + lines.join('\n') + '\n\nGo ahead?')) return call('novLetterSetup', {}).then(function (l2) { alert(l2.join('\n')); route(); }); }).catch(fail); };
+    if ($('pdays')) $('pdays').onclick = function () { $('pdl').textContent = 'Loading...'; call('staffPlanDays', { store_id: sid, month: month }).then(function (d) {
+      $('pdl').innerHTML = '<div class="tablewrap"><table class="tbl"><tr><th>Date</th><th class="r">Store day</th><th class="r">Pool</th><th>People (share)</th></tr>' + d.days.map(function (x) { return '<tr><td>' + dLabel(x.date) + ' ' + x.dow + '</td><td class="r">' + inr(x.store) + '</td><td class="r">' + inr(x.pool) + '</td><td>' + (x.people.length ? x.people.map(function (p) { return h(p.name) + (p.visit ? ' (visit)' : '') + (p.f < 1 ? ' ½' : '') + ' ' + inr(p.t); }).join(', ') : '<span class="low-t">nobody (unassigned)</span>') + '</td></tr>'; }).join('') + '</table></div>';
+    }).catch(fail); };
+  });
+}
+/** Review & KPI tab: admin all stores, manager own store (others in % / counts). */
+function tgReview(month, sid, tab, ov, head) {
+  return call('teamReview', { month: month, store_id: sid || '' }).then(function (r) {
+    var m = r.money, c = function (v) { return v == null ? '<span class="muted">—</span>' : v; };
+    var store = function (s) {
+      var kpi = [['Month', v40P(s.p)], ['Pace (vs due)', v40P(s.pace)], ['Bills', s.bills], ['BS (pcs/bill)', s.bs]].concat(m ? [['Sale', inr(s.a)], ['Target', inr(s.t)], ['Need / day', inr(s.need)], ['ATV', inr(s.atv)], ['ASP', inr(s.asp)]] : [['Need / day', s.needPctPerDay + '% of target']]).concat([['Conversion', s.conv == null ? '—' : s.conv + '%'], ['WOW days', s.wowDays]]);
+      return '<div class="card"><div class="row-between"><h3 style="margin:0">' + h(s.name) + '</h3>' + (s.min ? (s.minOk ? '<span class="pill good">≥ ' + s.min + '% ✓</span>' : '<span class="pill low">below ' + s.min + '% ' + ib('inc_store_min') + '</span>') : '') + '</div>' +
+        '<div class="btnrow" style="margin:6px 0">' + s.jcs.map(function (j) { return '<span class="pill ' + cls(j.p) + '">' + h(j.name.split(' ')[0]) + ' ' + (j.p == null ? '—' : j.p + '%') + (m ? ' · ' + inr(j.a) + '/' + inr(j.t) : '') + '</span>'; }).join(' ') + '</div>' +
+        '<div class="grid2 small">' + kpi.map(function (k) { return '<div><span class="muted">' + k[0] + '</span><br><b>' + k[1] + '</b></div>'; }).join('') + '</div>' +
+        '<p class="small" style="margin:6px 0">📦 ' + (s.stock ? 'Last stock count ' + dLabel(s.stock.date) + ' by ' + h(s.stock.by) + ': mismatch <b class="' + (s.stock.mismatch ? 'low-t' : 'good-t') + '">' + s.stock.mismatch + ' pcs</b> (' + h(s.stock.status) + ')' : 'No manager stock count yet') + (s.audit ? ' · last audit ' + dLabel(s.audit.date) + ' ' + s.audit.pct + '%' : '') + '</p>' +
+        '<div class="tablewrap"><table class="tbl"><tr><th>Name</th><th class="r">Days</th>' + (m ? '<th class="r">Target till now</th><th class="r">Sale</th>' : '') + '<th class="r">Ach %</th><th class="r">Month %</th><th>Review ' + ib('review_kpi') + '</th><th class="r">Bills</th><th class="r">Qty</th><th class="r">BS</th><th class="r">ASP</th><th class="r">Avg/day</th><th class="r">ATV</th><th class="r">Share</th></tr>' +
+        s.people.map(function (p) { return '<tr><td><b>' + h(p.name) + '</b><br><span class="tiny muted">' + h(p.role) + '</span>' + (!m && p.a != null ? '<br><span class="tiny">you: ' + inr(p.a) + ' of ' + inr(p.tTill) + '</span>' : '') + '</td><td class="r">' + p.worked + (p.visitDays ? '<br><span class="tiny muted">' + p.visitDays + ' other</span>' : '') + '</td>' + (m ? '<td class="r">' + v40Rs(p.tTill) + '</td><td class="r">' + v40Rs(p.a) + '</td>' : '') + '<td class="r">' + v40P(p.p) + '</td><td class="r">' + v40P(p.pMonth) + '</td><td><span class="pill ' + (p.review === 'Good' ? 'good' : p.review === 'Poor' ? 'low' : 'mid') + '">' + h(p.review || '—') + '</span></td><td class="r">' + p.bills + '</td><td class="r">' + p.qty + '</td><td class="r">' + p.bs + '</td><td class="r">' + (p.asp == null ? '—' : inr(p.asp)) + '</td><td class="r">' + (p.avgDay == null ? '—' : inr(p.avgDay)) + '</td><td class="r">' + (p.atv == null ? '—' : inr(p.atv)) + '</td><td class="r">' + p.share + '%</td></tr>'; }).join('') + '</table></div>' +
+        '<p class="tiny muted">Store average ' + s.avgP + '%. Good / Poor = ±' + r.band + '% of it.' + (m ? '' : ' Others are shown in % and counts only; your own row has rupees.') + '</p></div>';
+    };
+    $app.innerHTML = head + '<p class="small muted">As of ' + dLabel(r.asOf) + ' · person targets: ' + (r.mode === 'days' ? 'weightage × days worked' : 'equal split') + ' · JC slab by ' + (r.jcBasis === 'store' ? 'store %' : 'own %') + '</p>' + (r.stores.length ? r.stores.map(store).join('') : '<div class="card">' + empty('No store') + '</div>');
+    tgWire(month, sid, tab);
+  });
+}
+/** Store manager stock count window (audit checklist point 1). */
+on(/^\/stockcount$/, function () {
+  var sid = curStore(), date = q('date') || S.today;
+  return Promise.all([call('stockCountForm', { store_id: sid, date: date }), call('stockCounts', { store_id: sid })]).then(function (x) {
+    var f = x[0], past = x[1], ex = f.existing || {}, exS = {}, exT = ex.top5 || [];
+    (ex.stock || []).forEach(function (s) { exS[s.brand] = s; });
+    var num = function (nm, v) { return '<input name="' + nm + '" inputmode="numeric" value="' + h(v == null ? '' : v) + '" style="width:76px;text-align:right">'; };
+    $app.innerHTML = '<h2>📦 ' + T('Stock count', 'स्टॉक गिनती') + ' ' + ib('stock_count') + '</h2><div class="filters">' + storePicker('kst', f.store.id) + '<label>Date<input type="date" id="kdt" value="' + f.date + '" max="' + S.today + '"></label></div>' +
+      (f.existing ? '<div class="card small">Saved earlier by ' + h(ex.user_name) + ' · ' + h(ex.status) + (ex.reviewed_by ? ' by ' + h(ex.reviewed_by) : '') + '. Saving again updates it.</div>' : '') +
+      '<form id="kf"><div class="card tablewrap"><b>1. Brand-wise stock</b><table><tr><th>Brand</th><th class="r">System</th><th class="r">Physical</th><th class="r">Diff</th></tr>' + f.brands.map(function (b, i) { var e = exS[b] || {}; return '<tr><td>' + h(b) + '</td><td class="r">' + num('ss_' + i, e.system) + '</td><td class="r">' + num('sp_' + i, e.physical) + '</td><td class="r" id="kd_' + i + '"></td></tr>'; }).join('') +
+      '<tr><td><b>Total</b></td><td class="r" id="kt_s"></td><td class="r" id="kt_p"></td><td class="r" id="kt_d"></td></tr></table></div>' +
+      '<div class="card tablewrap"><b>2. Top 5 mismatch styles</b><table><tr><th>Style</th><th>Brand</th><th class="r">Sys</th><th class="r">Phy</th></tr>' + [0, 1, 2, 3, 4].map(function (i) { var e = exT[i] || {}; return '<tr><td><input name="ts_' + i + '" placeholder="Style" value="' + h(e.style || '') + '"></td><td><select name="tb_' + i + '">' + opt([['', '']].concat(f.brands.map(function (b) { return [b, b]; })), e.brand || '') + '</select></td><td class="r">' + num('tsy_' + i, e.system) + '</td><td class="r">' + num('tph_' + i, e.physical) + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div class="card stack"><label>Note<textarea name="note" rows="2">' + h(ex.note || '') + '</textarea></label><button class="primary block big">Save stock count</button><p class="tiny muted">Admin and auditor see this count and can use it in the store audit.</p></div></form>' +
+      '<h4 class="sec">Earlier counts</h4><div class="card"><ul class="list">' + (past.length ? past.map(function (c) { return '<li><span>' + h(c.store) + ' · ' + dLabel(c.date) + '<br><span class="small muted">' + h(c.user_name) + ' · system ' + c.system + ', physical ' + c.physical + '</span></span><span><span class="pill ' + (c.mismatch ? 'low' : 'good') + '">' + c.mismatch + ' pcs</span>' + (f.canReview && c.status !== 'reviewed' ? ' <button class="sm" data-krv="' + c.id + '">Reviewed</button>' : c.status === 'reviewed' ? ' <span class="tag ok">✓</span>' : '') + '</span></li>'; }).join('') : empty('No counts yet')) + '</ul></div>';
+    var fm = $('kf'), calc = function () { var d = formData(fm), ts = 0, tp = 0, td = 0; f.brands.forEach(function (b, i) { var a = d['ss_' + i], c = d['sp_' + i]; if (a === '' && c === '') { $('kd_' + i).innerHTML = ''; return; } var df = n(c) - n(a); ts += n(a); tp += n(c); td += Math.abs(df); $('kd_' + i).innerHTML = '<b class="' + (df ? 'low' : 'good') + '">' + (df > 0 ? '+' : '') + df + '</b>'; }); $('kt_s').textContent = ts; $('kt_p').textContent = tp; $('kt_d').innerHTML = '<b class="' + (td ? 'low' : 'good') + '">' + td + '</b>'; };
+    fm.oninput = calc; calc();
+    fm.onsubmit = function (e) { e.preventDefault(); var d = formData(fm), stock = [], top = [];
+      f.brands.forEach(function (b, i) { if (d['ss_' + i] !== '' || d['sp_' + i] !== '') stock.push({ brand: b, system: d['ss_' + i], physical: d['sp_' + i] }); });
+      [0, 1, 2, 3, 4].forEach(function (i) { if (d['ts_' + i]) top.push({ style: d['ts_' + i], brand: d['tb_' + i], system: d['tsy_' + i], physical: d['tph_' + i] }); });
+      call('saveStockCount', { store_id: f.store.id, date: f.date, stock: stock, top5: top, note: d.note }).then(function (r) { toast('Saved. Mismatch ' + r.mismatch + ' pcs'); route(); }).catch(fail); };
+    var nav = function () { go('/stockcount?store=' + ($('kst') ? $('kst').value : f.store.id) + '&date=' + $('kdt').value); }; if ($('kst')) $('kst').onchange = nav; $('kdt').onchange = nav;
+    all('[data-krv]').forEach(function (b) { b.onclick = function () { call('reviewStockCount', { id: b.getAttribute('data-krv') }).then(function () { toast('Marked reviewed'); route(); }).catch(fail); }; });
+  });
+}, 'stock_count');
+/** Audit: fill section 1 from the store manager's latest count (same store, on or before the audit date). */
+function auditPrefill(f) {
+  return call('stockCounts', { store_id: f.store.id }).then(function (list) {
+    var c = (list || []).filter(function (x) { return x.date <= f.date; })[0]; if (!c) { toast('No manager stock count for this store yet', 'err'); return; }
+    return call('stockCounts', { store_id: f.store.id, id: c.id }).then(function (d) {
+      var x = d[0], fm = document.querySelector('form'), set = function (nm, v) { var el = fm && fm.elements[nm]; if (el) el.value = v == null ? '' : v; };
+      (x.stock || []).forEach(function (s) { var i = f.brands.indexOf(s.brand); if (i >= 0) { set('ss_' + i, s.system); set('sp_' + i, s.physical); } });
+      (x.top5 || []).forEach(function (s, i) { set('ts_' + i, s.style); set('tb_' + i, s.brand); set('tsy_' + i, s.system); set('tph_' + i, s.physical); });
+      if (fm) fm.dispatchEvent(new Event('input', { bubbles: true }));
+      toast('Filled from ' + x.user_name + "'s count of " + dLabel(x.date) + '. Check and change if needed.');
+    });
+  }).catch(fail);
+}
+/** Weightage sheet -> [{Location, Salesperson, PER PRSN, JC1.., Week off}] (header row found anywhere in the first 10 rows; a blank Location repeats the one above). */
+function swRows(sheets) {
+  var out = [];
+  (sheets || []).forEach(function (sh) { var rows = sh.rows || [], hi = -1;
+    for (var i = 0; i < Math.min(10, rows.length) && hi < 0; i++) if ((rows[i] || []).some(function (c) { return /^(sales ?person|name|staff|executive)$/i.test(String(c).trim()); })) hi = i;
+    if (hi < 0) return; var hd = rows[hi].map(function (c) { return String(c == null ? '' : c).trim(); }), lc = hd.findIndex(function (c) { return /^(location|store)$/i.test(c); }), last = '';
+    rows.slice(hi + 1).forEach(function (r) { var o = {}, any = false; hd.forEach(function (k, j) { if (k) { o[k] = r[j] == null ? '' : r[j]; if (String(o[k]).trim() !== '') any = true; } }); if (!any) return;
+      if (lc >= 0) { if (String(o[hd[lc]] || '').trim()) last = o[hd[lc]]; else o[hd[lc]] = last; } out.push(o); });
+  });
+  return out;
+}
+/** Offers board: tick many "I understood" at once. */
+function offersBulkWire() {
+  var boxes = all('.bulk-u'), bar = $('bulkbar'); if (!bar) return;
+  var upd = function () { var k = boxes.filter(function (b) { return b.checked; }).length; $('bulkgo').disabled = !k; $('bulkgo').textContent = '✔ ' + (k ? k + ' ' : '') + 'offer' + (k === 1 ? '' : 's') + ': ' + 'samajh liya / understood'; $('bulkall').checked = k === boxes.length; };
+  boxes.forEach(function (b) { b.onchange = upd; });
+  $('bulkall').onchange = function () { var v = this.checked; boxes.forEach(function (b) { b.checked = v; }); upd(); };
+  $('bulkgo').onclick = function () { var ids = boxes.filter(function (b) { return b.checked; }).map(function (b) { return Number(b.value); }); if (!ids.length) return;
+    if (!confirm('Confirm: I understood these ' + ids.length + ' offer(s)? Ticks are saved with your name and time.')) return;
+    $('bulkgo').disabled = true; call('offerUnderstoodMany', { ids: ids }).then(function (r) { toast('Saved ' + r.done.length + (r.failed.length ? ', ' + r.failed.length + ' not saved: ' + r.failed[0].error : ''), r.failed.length ? 'err' : 'ok'); route(); }).catch(function (e) { $('bulkgo').disabled = false; fail(e); }); };
+  upd();
+}
+
 function startScreen() { if (!location.hash || /^#\/?(login)?$/.test(location.hash)) go(S.user.role === 'owner' || S.user.role === 'auditor' ? '/dashboard' : '/home'); else route(); }
 /** Opens at once from the last saved login data on this phone, then checks with the server in the background. */
 function boot() {
