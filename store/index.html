@@ -2,7 +2,8 @@
 <html lang="en-IN">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3d3f94"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IM Store">
@@ -340,7 +341,7 @@ function api1(action, data) {
 var SKELETON = '<div class="skel"><i style="width:45%;height:22px"></i><i></i><i></i><i style="height:90px"></i><i></i><i style="height:90px"></i></div>';
 var NAV = 0, ROUTE_TAG = 0; // a screen only draws data for the navigation that asked for it (no late, stale screen over a newer one)
 /** Speed: screens show the last data saved on this phone at once, then refresh from the server in the background (and redraw only if something changed). */
-var SWR_ACTIONS = { boot: 0, home: 1, dashboard: 1, storePerf: 1, categoryPerf: 1, perfBoards: 1, metricHelp: 1, awardsBoard: 1, ranking: 1, kamai: 1, kamaiOf: 1, storeSales: 1, photosDay: 1, photoGallery: 1, myTraining: 1, teamTraining: 1, offers: 1, circulars: 1, schemeBoards: 1, storeDay: 1, teamAttendance: 1, phase2: 1, photo: 1 };
+var SWR_ACTIONS = { boot: 0, home: 1, dashboard: 1, storePerf: 1, categoryPerf: 1, perfBoards: 1, metricHelp: 1, awardsBoard: 1, ranking: 1, kamai: 1, kamaiOf: 1, storeSales: 1, photosDay: 1, photoGallery: 1, myTraining: 1, teamTraining: 1, offers: 1, circulars: 1, schemeBoards: 1, storeDay: 1, teamAttendance: 1, phase2: 1, photo: 1, staffPlan: 1, staffPlanDays: 1, teamReview: 1, targetModes: 1, stockCounts: 1 };
 var SWR_FRESH_MS = 45000, MEMC = {};
 var CACHE_VER = 'imc2:', BOOT_KEY = 'imc2_boot';
 function fillBoard(p, nav) { p.then(function (b) { var el = $('board'); if (nav === NAV && el) el.innerHTML = boardCard(b); }); }
