@@ -122,6 +122,7 @@ ROUTES['/more'] = function () {
     (staff ? '<a class="btn" href="#/fuelreport">⛽ Fuel / km per litre</a><a class="btn" href="#/fuel">⛽ Fuel log entry</a><a class="btn" href="#/km">🛣 KM Report</a><a class="btn" href="#/summary">📝 Daily Summary</a><a class="btn" href="#/stores">🏬 Stores</a><a class="btn" href="#/vehicles">🚐 Vehicles</a>' : '') +
     (admin ? '<a class="btn" href="#/users">👤 Users / Drivers</a><a class="btn" href="#/settings">⚙ Settings</a>' : '') +
     (staff ? '<a class="btn" href="#/route">🚚 My Route (driver view)</a>' : '') +
+    (staff ? '<a class="btn" href="#/whroute">🏭 IM Warehouse route plan</a>' : '') + (admin ? '<a class="btn" href="#/whlink">🔗 IM Warehouse link / key</a>' : '') +
     '<a class="btn" href="#/pin">🔑 Change PIN</a><a class="btn" href="#/setup">🔗 API link</a><button id="lo" class="danger">Logout</button></div></div>');
   on('lo', 'click', function () { signOut(); });
 };
@@ -136,6 +137,7 @@ function stopCard(s, trip, driver) {
   return '<div class="card stop st-' + s.status + '"><div class="row" style="justify-content:space-between"><h3 style="flex:1"><span class="seq">' + s.seq + '</span>' + h(st.name) + '</h3><span class="pill st-' + s.status + '">' + h(s.status) + '</span></div>' +
     '<div class="small muted">' + h(st.address || '') + (st.phone ? ' • <a href="tel:' + h(st.phone) + '">📞 ' + h(st.contact || st.phone) + '</a>' : '') + '</div>' +
     '<div class="small">📦 ' + (s.boxes || 0) + ' boxes • ' + inr(s.value) + ' • ' + s.leg_km + ' km • ETA <b>' + tm(s.eta_arr) + '</b> → ' + tm(s.eta_dep) + '</div>' +
+    ((s.wh_orders || []).length ? '<details class="small"><summary>Orders (' + s.wh_orders.length + ')</summary>' + s.wh_orders.map(function (o) { return '<div>• ' + h(o.items || ('Inv ' + o.invoice_no)) + (o.value ? ' • ' + inr(o.value) : '') + '</div>'; }).join('') + '</details>' : '') +
     (s.arrived_at ? '<div class="small">Arrived ' + tm(s.arrived_at) + (s.arr_dist !== '' ? ' (' + s.arr_dist + ' m)' : '') + '</div>' : '') +
     (closed ? '<div class="small">Done ' + tm(s.done_at) + (s.receiver ? ' • ' + h(s.receiver) : '') + (s.boxes_delivered !== '' ? ' • ' + s.boxes_delivered + ' boxes' : '') + (s.reason ? ' • ' + h(s.reason) : '') + (s.geo_flag === 'outside' ? ' • <b style="color:var(--low)">⚠ ' + s.done_dist + ' m away</b>' : '') + (s.photo_url ? ' • <a target="_blank" href="' + h(s.photo_url) + '">photo</a>' : '') + '</div>' : '') +
     '<div class="row" style="margin-top:8px">' + (s.nav_url ? '<a class="btn sm" target="_blank" href="' + h(s.nav_url) + '">🧭 Navigate</a>' : '') +
@@ -149,7 +151,7 @@ ROUTES['/route'] = function () {
     plans.forEach(function (p) {
       var t = p.trip, done = p.stops.filter(function (s) { return ['delivered', 'partial', 'failed'].indexOf(s.status) >= 0; }).length;
       html += '<div class="card"><h2>Route #' + p.id + ' • ' + dmy(p.date) + '</h2><div class="grid4"><div class="kpi"><b>' + p.stops.length + '</b><span>Stops</span></div><div class="kpi"><b>' + p.total_km + '</b><span>Planned km</span></div><div class="kpi"><b>' + mins(p.total_min) + '</b><span>Planned time</span></div><div class="kpi"><b>' + tm(p.return_eta) + '</b><span>Return ETA</span></div></div>' +
-        '<p class="small">Start: ' + h(p.start_name) + ' at ' + h(p.start_time) + (p.vehicle_no ? ' • 🚐 ' + h(p.vehicle_no) : '') + ' • <a target="_blank" href="' + h(p.route_url) + '">🗺 Full route in Google Maps</a></p>' +
+        '<p class="small">Start: ' + h(p.start_name) + ' at ' + h(p.start_time) + (p.vehicle_no ? ' • 🚐 ' + h(p.vehicle_no) : '') + (p.source === 'warehouse' ? ' • 🏭 WH ' + h(p.wh_van || '') : '') + (p.route_url ? ' • <a target="_blank" href="' + h(p.route_url) + '">🗺 Full route in Google Maps</a>' : ' • <span class="muted">km/ETA approx (dealer GPS nahi)</span>') + '</p>' +
         (!t ? '<button class="primary big" data-start="' + p.id + '">▶ Start Trip / यात्रा शुरू</button>' :
           t.status === 'active' ? '<div class="tracking" id="trackinfo">GPS tracking on…</div><p class="small">Started ' + tm(t.start_at) + ' • Odo ' + t.start_odo + ' • ' + done + '/' + p.stops.length + ' done</p><button class="danger big" data-end="' + t.id + '">⏹ End Trip / यात्रा समाप्त</button>' :
           '<p class="small">Trip ended ' + tm(t.end_at) + ' • Odo km ' + (t.odo_km || '-') + ' • GPS km ' + (t.gps_km || 0) + '</p>') + '</div>';
@@ -227,7 +229,7 @@ ROUTES['/history'] = function () {
 ROUTES['/orders'] = function (q) {
   var date = q.date || today();
   Promise.all([masters(), call('listOrders', { open: 1 })]).then(function (r) {
-    var m = r[0], orders = r[1], stores = m.stores.filter(function (s) { return Number(s.active); });
+    var m = r[0], orders = r[1], stores = m.stores.filter(function (s) { return Number(s.active) && !s.wh_key; });
     view('<div class="card"><h2>New delivery order / नया ऑर्डर</h2><label>Store</label><select id="st">' + stores.map(function (s) { return '<option value="' + s.id + '">' + h(s.name) + (s.area ? ' — ' + h(s.area) : '') + (s.lat === '' ? ' (no GPS!)' : '') + '</option>'; }).join('') + '</select>' +
       '<div class="grid2"><div><label>Invoice no</label><input id="inv"></div><div><label>Boxes</label><input id="bx" type="number" inputmode="numeric"></div><div><label>Value (Rs)</label><input id="vl" type="number" inputmode="decimal"></div><div><label>Order date</label><input id="dt" type="date" value="' + date + '"></div></div>' +
       '<label>Items / note</label><input id="it"><button class="primary big" id="add" style="margin-top:10px">+ Add order</button>' +
@@ -278,15 +280,15 @@ ROUTES['/plans'] = function (q) {
   var date = q.date || today();
   Promise.all([masters(), call('listPlans', { date: date })]).then(function (r) {
     var m = r[0], plans = r[1], drivers = m.users.filter(function (u) { return u.role === 'driver' && Number(u.active); });
-    view('<div class="card"><div class="row"><h2 style="flex:1">Plans</h2><input type="date" id="dt" value="' + date + '" style="max-width:170px"></div><a class="btn primary big" href="#/plan">+ New plan</a></div>' +
+    view('<div class="card"><div class="row"><h2 style="flex:1">Plans</h2><input type="date" id="dt" value="' + date + '" style="max-width:170px"></div><a class="btn primary big" href="#/plan">+ New plan</a><a class="btn big" href="#/whroute?date=' + date + '" style="margin-top:6px">🏭 IM Warehouse route plan (dealerwise)</a></div>' +
       (plans.length ? plans.map(function (p) {
         var done = p.stops.filter(function (s) { return ['delivered', 'partial', 'failed'].indexOf(s.status) >= 0; }).length;
-        return '<div class="card"><div class="row"><h3 style="flex:1">#' + p.id + ' • ' + h(p.driver_name || 'Unassigned') + (p.vehicle_no ? ' • ' + h(p.vehicle_no) : '') + '</h3><span class="pill">' + h(p.status) + '</span></div>' +
+        return '<div class="card"><div class="row"><h3 style="flex:1">#' + p.id + ' • ' + h(p.driver_name || 'Unassigned') + (p.vehicle_no ? ' • ' + h(p.vehicle_no) : '') + (p.source === 'warehouse' ? ' • 🏭 WH ' + h(p.wh_van || '') : '') + '</h3><span class="pill">' + h(p.status) + '</span></div>' +
           '<div class="small">' + done + '/' + p.stops.length + ' done • ' + p.total_km + ' km • ' + mins(p.total_min) + ' • return ' + tm(p.return_eta) + (p.trip ? ' • started ' + tm(p.trip.start_at) + (p.trip.end_at ? ', ended ' + tm(p.trip.end_at) : '') : '') + '</div>' +
           '<details><summary>Stops & assign</summary>' + p.stops.map(function (s) { return stopCard(s, p.trip, false); }).join('') +
           (!p.trip ? '<div class="row"><select id="ad' + p.id + '"><option value="">Driver…</option>' + drivers.map(function (d) { return '<option value="' + d.id + '"' + (Number(d.id) === Number(p.driver_id) ? ' selected' : '') + '>' + h(d.name) + '</option>'; }).join('') + '</select>' +
             '<select id="av' + p.id + '"><option value="">Vehicle…</option>' + m.vehicles.map(function (v) { return '<option value="' + v.id + '"' + (Number(v.id) === Number(p.vehicle_id) ? ' selected' : '') + '>' + h(v.number) + '</option>'; }).join('') + '</select><button class="sm primary" data-as="' + p.id + '">Assign</button><button class="sm danger" data-cp="' + p.id + '">Cancel plan</button></div>' : '') +
-          '<a class="btn sm" target="_blank" href="' + h(p.route_url) + '">🗺 Route</a></details></div>';
+          (p.route_url ? '<a class="btn sm" target="_blank" href="' + h(p.route_url) + '">🗺 Route</a>' : '') + '</details></div>';
       }).join('') : '<div class="card muted center">No plans for ' + dmy(date) + '</div>'));
     on('dt', 'change', function () { go('/plans?date=' + this.value); });
     $('view').querySelectorAll('[data-as]').forEach(function (b) { b.onclick = function () { var id = b.dataset.as; call('assignPlan', { id: Number(id), driver_id: val('ad' + id), vehicle_id: val('av' + id) }).then(function () { toast('Assigned'); route(); }, fail); }; });
@@ -505,6 +507,69 @@ ROUTES['/settings'] = function () {
 };
 
 // ---------------- boot
+// ---------------- IM Warehouse dealerwise route plan (v4)
+function whOrderLine(o) {
+  return '<div class="small">• WH ' + h(o.order_no || o.id) + ' • ' + (o.invoice_no ? 'Inv ' + h(o.invoice_no) : '<span class="pill">Invoice baaki</span>') + ' • ' + (o.boxes || 0) + ' box' + (o.qty !== '' && o.qty != null ? ' • ' + o.qty + ' pcs' : '') +
+    (o.amount !== '' && o.amount != null ? ' • ' + inr(o.amount) : '') + ' • ' + h(o.stage_label || o.stage) + (o.delivery_mode && o.delivery_mode !== 'Vehicle' ? ' • ' + h(o.delivery_mode) : '') +
+    (o.local && o.local.plan_id ? ' • <span class="pill">loaded #' + o.local.plan_id + (o.local.stop_status && o.local.stop_status !== 'pending' ? ' ' + h(o.local.stop_status) : '') + '</span>' : '') + '</div>';
+}
+function whDealerHtml(g, vanIdx) {
+  return '<details class="whd" style="border-top:1px solid #eee;padding:6px 0"><summary><label style="display:inline"><input type="checkbox" class="wdk" data-van="' + vanIdx + '" value="' + h(g.dealer_key) + '" checked onclick="event.stopPropagation()"> </label><b>' + g.seq + '. ' + h(g.dealer_name) + '</b>' +
+    '<span class="small muted"> ' + h([g.area, g.zone && g.zone !== g.area ? g.zone : ''].filter(Boolean).join(' / ')) + '</span><div class="small">📦 ' + g.order_count + ' order • ' + (g.boxes || 0) + ' box • ' + inr(g.amount) + (g.invoice_pending ? ' • ' + g.invoice_pending + ' invoice baaki' : '') + (g.lat === '' || g.lat == null ? ' • no GPS' : '') + (g.loaded ? ' • <span class="pill">loaded</span>' : '') + '</div></summary>' +
+    g.orders.map(whOrderLine).join('') + (g.phone ? '<div class="small"><a href="tel:' + h(g.phone) + '">📞 ' + h(g.phone) + '</a></div>' : '') + '</details>';
+}
+ROUTES['/whroute'] = function (q) {
+  if (!isStaff()) return go('/route');
+  var date = q.date || today(), scope = q.scope || 'ready', inc = q.done === '1', allModes = q.all === '1';
+  view('<p class="muted">Loading IM Warehouse route plan…</p>');
+  Promise.all([masters(), call('whStatus'), call('whRoutePlan', { date: date, scope: scope, include_dispatched: inc ? 1 : 0, modes: allModes ? ['*'] : ['Vehicle'] })]).then(function (r) {
+    var m = r[0], st = r[1], p = r[2], drivers = m.users.filter(function (u) { return u.role === 'driver' && Number(u.active); });
+    var html = '<div class="card"><div class="row"><h2 style="flex:1">🏭 IM Warehouse route plan (dealerwise)</h2></div>' +
+      '<div class="grid2"><div><label>Date</label><input type="date" id="wd" value="' + date + '"></div><div><label>Kaunse orders</label><select id="ws"><option value="ready"' + (scope === 'ready' ? ' selected' : '') + '>Ready for despatch (Vehicle)</option><option value="day"' + (scope === 'day' ? ' selected' : '') + '>Is din ke planned</option><option value="all"' + (scope === 'all' ? ' selected' : '') + '>Dono</option></select></div></div>' +
+      '<label class="small"><input type="checkbox" id="wdone"' + (inc ? ' checked' : '') + '> Aaj dispatched / delivered bhi dikhayein</label> <label class="small"><input type="checkbox" id="wall"' + (allModes ? ' checked' : '') + '> Courier / Porter etc. bhi</label>' +
+      '<div class="grid4" style="margin-top:8px"><div class="kpi"><b>' + p.totals.vans + '</b><span>Vans</span></div><div class="kpi"><b>' + p.totals.dealers + '</b><span>Dealers</span></div><div class="kpi"><b>' + p.totals.orders + '</b><span>Orders</span></div><div class="kpi"><b>' + p.totals.boxes + '</b><span>Boxes</span></div></div>' +
+      '<p class="small muted">Total ' + inr(p.totals.amount) + ' • IM Warehouse ' + dmy(p.date) + (p.skipped && p.skipped.other_mode ? ' • ' + p.skipped.other_mode + ' courier/other mode orders chhupe' : '') + (p.skipped && p.skipped.hold ? ' • ' + p.skipped.hold + ' hold' : '') + '</p><button id="wrf" class="sm">↻ Refresh</button></div>';
+    html += p.vans.length ? p.vans.map(function (v, i) {
+      var started = (v.loaded_plans || []).some(function (x) { return x.trip_started; });
+      return '<div class="card"><div class="row"><h3 style="flex:1">🚐 ' + h(v.van) + '</h3><span class="small muted">' + v.dealer_count + ' dealers • ' + v.orders + ' orders • ' + v.boxes + ' box • ' + inr(v.amount) + '</span></div>' +
+        ((v.loaded_plans || []).length ? '<p class="small">Loaded: ' + v.loaded_plans.map(function (x) { return '<a href="#/plans?date=' + date + '">plan #' + x.plan_id + '</a>' + (x.driver ? ' (' + h(x.driver) + ')' : '') + (x.trip_started ? ' trip started' : ''); }).join(', ') + '</p>' : '') +
+        v.dealers.map(function (g) { return whDealerHtml(g, i); }).join('') +
+        '<div class="row" style="margin-top:8px"><select id="wv' + i + '"><option value="">Driver… (baad mein assign)</option>' + drivers.map(function (d) { return '<option value="' + d.id + '">' + h(d.name) + '</option>'; }).join('') + '</select>' +
+        '<button class="primary" data-load="' + i + '"' + (started ? ' disabled title="Trip started"' : '') + '>' + ((v.loaded_plans || []).length ? '↻ Reload this van' : '⬇ Load into IM Delivery') + '</button></div></div>';
+    }).join('') : '<div class="card muted center">IM Warehouse mein is selection ke liye koi order nahi.</div>';
+    view(html);
+    function reload() { go('/whroute?date=' + val('wd') + '&scope=' + val('ws') + '&done=' + ($('wdone').checked ? 1 : 0) + '&all=' + ($('wall').checked ? 1 : 0)); if (location.hash.indexOf('whroute') >= 0) route(); }
+    ['wd', 'ws', 'wdone', 'wall'].forEach(function (id) { on(id, 'change', reload); }); on('wrf', 'click', route);
+    $('view').querySelectorAll('[data-load]').forEach(function (b) {
+      b.onclick = function () {
+        var i = Number(b.dataset.load), v = p.vans[i];
+        var keys = Array.prototype.map.call($('view').querySelectorAll('.wdk[data-van="' + i + '"]:checked'), function (c) { return c.value; });
+        if (!keys.length) return fail(new Error('Kam se kam ek dealer chunein.'));
+        if (!confirm(v.van + ': ' + keys.length + ' dealer IM Delivery mein load karein (' + dmy(date) + ')?')) return;
+        call('whLoadRoute', { date: date, scope: scope, modes: allModes ? ['*'] : ['Vehicle'], vans: [{ van: v.van, driver_id: val('wv' + i) }], dealer_keys: keys.length === v.dealers.length ? [] : keys }).then(function (res) {
+          var msg = res.plans.map(function (x) { return x.van + ': plan #' + x.plan_id + ' (' + x.stops + ' stops, ' + x.orders + ' orders)'; }).join('; ');
+          if (res.skipped.length) msg += (msg ? ' • ' : '') + res.skipped.map(function (s) { return s.van + ': ' + s.why; }).join('; ');
+          toast(msg || 'Kuch load nahi hua', res.plans.length ? 'ok' : 'err');
+          if (res.warnings && res.warnings.length) setTimeout(function () { alert(res.warnings.join('\n')); }, 300);
+          if (res.plans.length) go('/plans?date=' + date); else route();
+        }, fail);
+      };
+    });
+  }, function (e) {
+    view('<div class="card"><h2>🏭 IM Warehouse route plan</h2><p>' + h(e.message) + '</p>' + (S.user.role === 'admin' ? '<a class="btn" href="#/whlink">⚙ IM Warehouse link / key</a>' : '<p class="small muted">Admin se IM Warehouse key set karwayein.</p>') + '<a class="btn" href="#/plans">← Plans</a></div>');
+  });
+};
+ROUTES['/whlink'] = function () {
+  if (S.user.role !== 'admin') return go('/more');
+  call('whStatus').then(function (st) {
+    view('<div class="card"><h2>⚙ IM Warehouse link</h2><p class="small muted">IM Delivery IM Warehouse se dealerwise route plan padhta hai (read only). Key IM Warehouse Apps Script mein <code>makeDeliveryRouteKey()</code> chalane par milti hai.</p>' +
+      '<label>IM Warehouse Apps Script /exec URL</label><input id="wu" value="' + h(st.url) + '"><label>Shared key ' + (st.key_set ? '(saved ' + h(st.key_hint) + ')' : '(not set)') + '</label><input id="wk" type="password" placeholder="' + (st.key_set ? 'Badalne ke liye nayi key' : 'Key paste karein') + '">' +
+      '<button class="primary big" id="wsv" style="margin-top:10px">Save</button> <button id="wt" style="margin-top:10px">Test</button>' + (st.key_set ? ' <button class="danger" id="wcl" style="margin-top:10px">Remove key</button>' : '') + '<p id="wres" class="small"></p></div>');
+    on('wsv', 'click', function () { call('whSaveConfig', { url: val('wu'), key: val('wk') }).then(function () { toast('Saved'); route(); }, fail); });
+    on('wt', 'click', function () { call('whRoutePlan', {}).then(function (p) { $('wres').textContent = 'OK: ' + p.totals.orders + ' orders, ' + p.totals.dealers + ' dealers, ' + p.totals.vans + ' vans.'; }, function (e) { $('wres').textContent = e.message; }); });
+    on('wcl', 'click', function () { if (confirm('Remove IM Warehouse key?')) call('whSaveConfig', { clear_key: 1 }).then(route, fail); });
+  }, fail);
+};
 if (S.token) call('me', {}, true).then(function (r) { S.user = r.user; S.settings = r.settings; LS.setItem('imd_user', JSON.stringify(r.user)); LS.setItem('imd_settings', JSON.stringify(r.settings)); nav(location.hash.replace(/^#/, '').split('?')[0]); }).catch(function () {});
 if (LS.getItem('imd_trip')) startTracking(LS.getItem('imd_trip'));
 window.__IMD = { ROUTES: ROUTES };
