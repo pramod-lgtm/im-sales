@@ -508,6 +508,12 @@ ROUTES['/settings'] = function () {
 
 // ---------------- boot
 // ---------------- IM Warehouse dealerwise route plan (v4)
+var GPS_SRC = { sales_visit: 'IM Sales visit', sales_dealer: 'IM Sales dealer', warehouse: 'warehouse' };
+function whGpsLine(p) {
+  var gs = p.gps; if (!gs) { var all = []; (p.vans || []).forEach(function (v) { all = all.concat(v.dealers); }); gs = { dealers: all.length, with_gps: all.filter(function (g) { return g.lat !== '' && g.lat != null; }).length }; gs.missing = gs.dealers - gs.with_gps; }
+  var parts = []; if (gs.sales_visit) parts.push(gs.sales_visit + ' IM Sales visit'); if (gs.sales_dealer) parts.push(gs.sales_dealer + ' IM Sales dealer'); if (gs.warehouse) parts.push(gs.warehouse + ' warehouse');
+  return '<p class="small" id="gpscov">📍 GPS: <b>' + gs.with_gps + '/' + gs.dealers + '</b> dealers' + (parts.length ? ' (' + parts.join(', ') + ')' : '') + (gs.missing ? ' • <b style="color:var(--low)">' + gs.missing + ' missing</b>, Navigate opens name search' : '') + (p.sales_gps_note ? ' • ' + h(p.sales_gps_note) : '') + '</p>';
+}
 function whOrderLine(o) {
   return '<div class="small">• WH ' + h(o.order_no || o.id) + ' • ' + (o.invoice_no ? 'Inv ' + h(o.invoice_no) : '<span class="pill">Invoice baaki</span>') + ' • ' + (o.boxes || 0) + ' box' + (o.qty !== '' && o.qty != null ? ' • ' + o.qty + ' pcs' : '') +
     (o.amount !== '' && o.amount != null ? ' • ' + inr(o.amount) : '') + ' • ' + h(o.stage_label || o.stage) + (o.delivery_mode && o.delivery_mode !== 'Vehicle' ? ' • ' + h(o.delivery_mode) : '') +
@@ -515,7 +521,7 @@ function whOrderLine(o) {
 }
 function whDealerHtml(g, vanIdx) {
   return '<details class="whd" style="border-top:1px solid #eee;padding:6px 0"><summary><label style="display:inline"><input type="checkbox" class="wdk" data-van="' + vanIdx + '" value="' + h(g.dealer_key) + '" checked onclick="event.stopPropagation()"> </label><b>' + g.seq + '. ' + h(g.dealer_name) + '</b>' +
-    '<span class="small muted"> ' + h([g.area, g.zone && g.zone !== g.area ? g.zone : ''].filter(Boolean).join(' / ')) + '</span><div class="small">📦 ' + g.order_count + ' order • ' + (g.boxes || 0) + ' box • ' + inr(g.amount) + (g.invoice_pending ? ' • ' + g.invoice_pending + ' invoice baaki' : '') + (g.lat === '' || g.lat == null ? ' • no GPS' : '') + (g.loaded ? ' • <span class="pill">loaded</span>' : '') + '</div></summary>' +
+    '<span class="small muted"> ' + h([g.area, g.zone && g.zone !== g.area ? g.zone : ''].filter(Boolean).join(' / ')) + '</span><div class="small">📦 ' + g.order_count + ' order • ' + (g.boxes || 0) + ' box • ' + inr(g.amount) + (g.invoice_pending ? ' • ' + g.invoice_pending + ' invoice baaki' : '') + (g.lat === '' || g.lat == null ? ' • <span style="color:var(--low)">📍 no GPS</span>' : ' • 📍 GPS' + (GPS_SRC[g.gps_source] ? ' (' + GPS_SRC[g.gps_source] + ')' : '')) + (g.loaded ? ' • <span class="pill">loaded</span>' : '') + '</div></summary>' +
     g.orders.map(whOrderLine).join('') + (g.phone ? '<div class="small"><a href="tel:' + h(g.phone) + '">📞 ' + h(g.phone) + '</a></div>' : '') + '</details>';
 }
 ROUTES['/whroute'] = function (q) {
@@ -528,10 +534,10 @@ ROUTES['/whroute'] = function (q) {
       '<div class="grid2"><div><label>Date</label><input type="date" id="wd" value="' + date + '"></div><div><label>Kaunse orders</label><select id="ws"><option value="ready"' + (scope === 'ready' ? ' selected' : '') + '>Ready for despatch (Vehicle)</option><option value="day"' + (scope === 'day' ? ' selected' : '') + '>Is din ke planned</option><option value="all"' + (scope === 'all' ? ' selected' : '') + '>Dono</option></select></div></div>' +
       '<label class="small"><input type="checkbox" id="wdone"' + (inc ? ' checked' : '') + '> Aaj dispatched / delivered bhi dikhayein</label> <label class="small"><input type="checkbox" id="wall"' + (allModes ? ' checked' : '') + '> Courier / Porter etc. bhi</label>' +
       '<div class="grid4" style="margin-top:8px"><div class="kpi"><b>' + p.totals.vans + '</b><span>Vans</span></div><div class="kpi"><b>' + p.totals.dealers + '</b><span>Dealers</span></div><div class="kpi"><b>' + p.totals.orders + '</b><span>Orders</span></div><div class="kpi"><b>' + p.totals.boxes + '</b><span>Boxes</span></div></div>' +
-      '<p class="small muted">Total ' + inr(p.totals.amount) + ' • IM Warehouse ' + dmy(p.date) + (p.skipped && p.skipped.other_mode ? ' • ' + p.skipped.other_mode + ' courier/other mode orders chhupe' : '') + (p.skipped && p.skipped.hold ? ' • ' + p.skipped.hold + ' hold' : '') + '</p><button id="wrf" class="sm">↻ Refresh</button></div>';
+      whGpsLine(p) + '<p class="small muted">Total ' + inr(p.totals.amount) + ' • IM Warehouse ' + dmy(p.date) + (p.skipped && p.skipped.other_mode ? ' • ' + p.skipped.other_mode + ' courier/other mode orders chhupe' : '') + (p.skipped && p.skipped.hold ? ' • ' + p.skipped.hold + ' hold' : '') + '</p><button id="wrf" class="sm">↻ Refresh</button></div>';
     html += p.vans.length ? p.vans.map(function (v, i) {
       var started = (v.loaded_plans || []).some(function (x) { return x.trip_started; });
-      return '<div class="card"><div class="row"><h3 style="flex:1">🚐 ' + h(v.van) + '</h3><span class="small muted">' + v.dealer_count + ' dealers • ' + v.orders + ' orders • ' + v.boxes + ' box • ' + inr(v.amount) + '</span></div>' +
+      return '<div class="card"><div class="row"><h3 style="flex:1">🚐 ' + h(v.van) + '</h3><span class="small muted">' + v.dealer_count + ' dealers • GPS ' + v.dealers.filter(function (g) { return g.lat !== '' && g.lat != null; }).length + '/' + v.dealer_count + ' • ' + v.orders + ' orders • ' + v.boxes + ' box • ' + inr(v.amount) + '</span></div>' +
         ((v.loaded_plans || []).length ? '<p class="small">Loaded: ' + v.loaded_plans.map(function (x) { return '<a href="#/plans?date=' + date + '">plan #' + x.plan_id + '</a>' + (x.driver ? ' (' + h(x.driver) + ')' : '') + (x.trip_started ? ' trip started' : ''); }).join(', ') + '</p>' : '') +
         v.dealers.map(function (g) { return whDealerHtml(g, i); }).join('') +
         '<div class="row" style="margin-top:8px"><select id="wv' + i + '"><option value="">Driver… (baad mein assign)</option>' + drivers.map(function (d) { return '<option value="' + d.id + '">' + h(d.name) + '</option>'; }).join('') + '</select>' +
