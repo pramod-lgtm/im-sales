@@ -84,7 +84,7 @@ function route() {
   (parts[1] || '').split('&').forEach(function (kv) { if (kv) { var a = kv.split('='); q[a[0]] = decodeURIComponent(a[1] || ''); } });
   if (path !== '/setup' && !apiUrl()) path = '/setup';
   else if (path !== '/setup' && !S.token) path = '/login';
-  if (path === '/' || (path === '/login' && S.token)) path = isStaff() ? '/plans' : '/route';
+  if (path === '/' || (path === '/login' && S.token)) path = '/visits';
   nav(path); window.scrollTo(0, 0);
   var fn = ROUTES[path] || ROUTES['/route']; try { fn(q); } catch (e) { fail(e); }
 }
@@ -92,8 +92,8 @@ window.addEventListener('hashchange', route);
 function nav(path) {
   $('who').textContent = S.user ? S.user.name + ' • ' + (S.user.role_label || S.user.role) : '';
   var n = $('nav'); if (!S.token || !S.user || path === '/setup' || path === '/login') { n.classList.add('hidden'); return; }
-  var items = isStaff() ? [['/plans', '🗓', 'Plans'], ['/orders', '📦', 'Orders'], ['/live', '📍', 'Live'], ['/dash', '📊', 'Report'], ['/more', '☰', 'More']]
-    : [['/route', '🚚', 'Mera Route'], ['/fuel', '⛽', 'Gaadi / Fuel'], ['/history', '🕘', 'History'], ['/more', '☰', 'More']];
+  var items = isStaff() ? [['/visits', '🗓', 'Visits'], ['/orders', '📦', 'Orders'], ['/live', '📍', 'Live'], ['/dash', '📊', 'Report'], ['/more', '☰', 'More']]
+    : [['/visits', '🚚', 'Mera Route'], ['/fuel', '⛽', 'Gaadi / Fuel'], ['/history', '🕘', 'History'], ['/more', '☰', 'More']];
   n.innerHTML = items.map(function (i) { return '<a href="#' + i[0] + '" class="' + (path === i[0] ? 'on' : '') + '"><i>' + i[1] + '</i>' + i[2] + '</a>'; }).join('');
   n.classList.remove('hidden');
 }
@@ -121,8 +121,8 @@ ROUTES['/more'] = function () {
   view('<div class="card"><h2>More</h2><div class="grid2">' +
     (staff ? '<a class="btn" href="#/fuelreport">⛽ Fuel / km per litre</a><a class="btn" href="#/fuel">⛽ Fuel log entry</a><a class="btn" href="#/km">🛣 KM Report</a><a class="btn" href="#/summary">📝 Daily Summary</a><a class="btn" href="#/stores">🏬 Stores</a><a class="btn" href="#/vehicles">🚐 Vehicles</a>' : '') +
     (admin ? '<a class="btn" href="#/users">👤 Users / Drivers</a><a class="btn" href="#/settings">⚙ Settings</a>' : '') +
-    (staff ? '<a class="btn" href="#/route">🚚 My Route (driver view)</a>' : '') +
-    (staff ? '<a class="btn" href="#/whroute">🏭 IM Warehouse route plan</a>' : '') + (admin ? '<a class="btn" href="#/whlink">🔗 IM Warehouse link / key</a>' : '') +
+    '<a class="btn" href="#/visits">🚚 Scheduled visits</a>' + (staff ? '<a class="btn" href="#/plans">🗓 All plans</a>' : '') + '<a class="btn" href="#/route">🚚 Other / previous routes</a>' + +
+    (staff ? '<a class="btn" href="#/whroute">🏭 IM Warehouse scheduled plan</a>' : '') + (admin ? '<a class="btn" href="#/whlink">🔗 IM Warehouse link / key</a>' : '') +
     '<a class="btn" href="#/pin">🔑 Change PIN</a><a class="btn" href="#/setup">🔗 API link</a><button id="lo" class="danger">Logout</button></div></div>');
   on('lo', 'click', function () { signOut(); });
 };
@@ -146,6 +146,7 @@ function stopCard(s, trip, driver) {
 ROUTES['/route'] = function () {
   view('<p class="muted">Loading…</p>');
   call('myRoute', { date: today() }).then(function (plans) {
+    plans = plans.filter(function (p) { return p.source !== 'kal'; });
     if (!plans.length) { stopTracking(); return view('<div class="card center"><h2>Aaj koi route nahi</h2><p class="muted">No route assigned for today (' + dmy(today()) + ').</p><button id="rf">Refresh</button></div>'), on('rf', 'click', route); }
     var html = '';
     plans.forEach(function (p) {
@@ -280,13 +281,14 @@ ROUTES['/plans'] = function (q) {
   var date = q.date || today();
   Promise.all([masters(), call('listPlans', { date: date })]).then(function (r) {
     var m = r[0], plans = r[1], drivers = m.users.filter(function (u) { return u.role === 'driver' && Number(u.active); });
-    view('<div class="card"><div class="row"><h2 style="flex:1">Plans</h2><input type="date" id="dt" value="' + date + '" style="max-width:170px"></div><a class="btn primary big" href="#/plan">+ New plan</a><a class="btn big" href="#/whroute?date=' + date + '" style="margin-top:6px">🏭 IM Warehouse route plan (dealerwise)</a></div>' +
+    view('<div class="card"><div class="row"><h2 style="flex:1">Plans</h2><input type="date" id="dt" value="' + date + '" style="max-width:170px"></div><a class="btn primary big" href="#/plan">+ New plan</a><a class="btn big" href="#/visits?date=' + date + '" style="margin-top:6px">🏭 IM Warehouse scheduled visits</a></div>' +
       (plans.length ? plans.map(function (p) {
         var done = p.stops.filter(function (s) { return ['delivered', 'partial', 'failed'].indexOf(s.status) >= 0; }).length;
         return '<div class="card"><div class="row"><h3 style="flex:1">#' + p.id + ' • ' + h(p.driver_name || 'Unassigned') + (p.vehicle_no ? ' • ' + h(p.vehicle_no) : '') + (p.source === 'warehouse' ? ' • 🏭 WH ' + h(p.wh_van || '') : '') + '</h3><span class="pill">' + h(p.status) + '</span></div>' +
           '<div class="small">' + done + '/' + p.stops.length + ' done • ' + p.total_km + ' km • ' + mins(p.total_min) + ' • return ' + tm(p.return_eta) + (p.trip ? ' • started ' + tm(p.trip.start_at) + (p.trip.end_at ? ', ended ' + tm(p.trip.end_at) : '') : '') + '</div>' +
           '<details><summary>Stops & assign</summary>' + p.stops.map(function (s) { return stopCard(s, p.trip, false); }).join('') +
-          (!p.trip ? '<div class="row"><select id="ad' + p.id + '"><option value="">Driver…</option>' + drivers.map(function (d) { return '<option value="' + d.id + '"' + (Number(d.id) === Number(p.driver_id) ? ' selected' : '') + '>' + h(d.name) + '</option>'; }).join('') + '</select>' +
+          (!p.trip && p.source === 'kal' ? '<p class="small muted">IM Warehouse Kal delivery se scheduled. Wahan hi badlein. <a href="#/visits?date=' + h(p.date) + '">Open visits</a></p>' : '') +
+          (!p.trip && p.source !== 'kal' ? '<div class="row"><select id="ad' + p.id + '"><option value="">Driver…</option>' + drivers.map(function (d) { return '<option value="' + d.id + '"' + (Number(d.id) === Number(p.driver_id) ? ' selected' : '') + '>' + h(d.name) + '</option>'; }).join('') + '</select>' +
             '<select id="av' + p.id + '"><option value="">Vehicle…</option>' + m.vehicles.map(function (v) { return '<option value="' + v.id + '"' + (Number(v.id) === Number(p.vehicle_id) ? ' selected' : '') + '>' + h(v.number) + '</option>'; }).join('') + '</select><button class="sm primary" data-as="' + p.id + '">Assign</button><button class="sm danger" data-cp="' + p.id + '">Cancel plan</button></div>' : '') +
           (p.route_url ? '<a class="btn sm" target="_blank" href="' + h(p.route_url) + '">🗺 Route</a>' : '') + '</details></div>';
       }).join('') : '<div class="card muted center">No plans for ' + dmy(date) + '</div>'));
@@ -565,10 +567,146 @@ ROUTES['/whroute'] = function (q) {
     view('<div class="card"><h2>🏭 IM Warehouse route plan</h2><p>' + h(e.message) + '</p>' + (S.user.role === 'admin' ? '<a class="btn" href="#/whlink">⚙ IM Warehouse link / key</a>' : '<p class="small muted">Admin se IM Warehouse key set karwayein.</p>') + '<a class="btn" href="#/plans">← Plans</a></div>');
   });
 };
+
+// ---------------- v4: scheduled visits from IM Warehouse Kal delivery
+var SV_LABEL = { pending: 'Pending', delivered: 'Delivered', not_delivered: 'Not delivered', returned: 'Returned to warehouse' };
+function svFreshPos() {
+  return new Promise(function (res) {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(function (p) { res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) }); },
+      function () { res(null); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
+ROUTES['/visits'] = function (q) {
+  q = q || {};
+  var date = q.date || today(), filter = q.filter || 'all', person = q.person || '';
+  var myHash = location.hash;
+  view('<p class="muted">IM Warehouse Kal delivery schedule load ho raha hai…</p>');
+  function navTo(changes) {
+    var x = { date: date, filter: filter, person: person };
+    Object.keys(changes).forEach(function (k) { x[k] = changes[k]; });
+    var hsh = '/visits?date=' + encodeURIComponent(x.date) + '&filter=' + encodeURIComponent(x.filter) + '&person=' + encodeURIComponent(x.person);
+    if (location.hash === '#' + hsh) route(); else location.hash = hsh;
+  }
+  call('svSync', { date: date }).then(function (r) {
+    if (location.hash !== myHash) return;
+    var plans = r.plans || [], people = {};
+    plans.forEach(function (p) { people[p.person_id] = p.person_name; });
+    var stopIndex = {}, pi = 0;
+    function matches(s) {
+      if (filter === 'pending') return s.orders.some(function (o) { return o.status === 'pending'; });
+      if (filter === 'delivered') return s.orders.some(function (o) { return o.status === 'delivered'; });
+      if (filter === 'returned') return s.orders.some(function (o) { return o.status === 'not_delivered' || o.status === 'returned'; });
+      return true;
+    }
+    var html = '<style>.svHead h2{flex:1 1 60%!important}.svHead button{flex:0 0 auto!important}[data-sv-stop]>.row>h3{flex:1 1 60%!important}[data-sv-stop]>.row>.pill{flex:0 0 auto!important}#svDate{flex:1 1 100%!important;max-width:100%!important}</style>' + '<div class="card"><div class="row svHead"><h2 style="flex:1">🚚 Scheduled visits</h2><button class="sm" id="svRefresh">↻ Refresh</button></div>' +
+      '<div class="row"><input type="date" id="svDate" value="' + h(date) + '" style="max-width:180px"><button class="sm" data-sv-day="' + today() + '">Aaj</button><button class="sm" data-sv-day="' + addDays(today(), 1) + '">Kal</button></div>' +
+      '<p class="small muted">IM Warehouse Kal delivery ka schedule. Date, vehicle ya delivery person badalna ho to warehouse mein badlein.</p>' +
+      (r.error ? '<p class="small" style="color:var(--low)">⚠ Latest schedule nahi mila: ' + h(r.error) + '. Neeche saved schedule hai.</p>' : '') +
+      ((r.sync && r.sync.warnings) || []).map(function (w) { return '<p class="small" style="color:var(--low)">⚠ ' + h(w) + '</p>'; }).join('') +
+      '<div class="grid4"><div class="kpi"><b>' + r.totals.orders + '</b><span>Orders</span></div><div class="kpi"><b>' + r.totals.pending + '</b><span>Pending</span></div><div class="kpi"><b>' + r.totals.delivered + '</b><span>Delivered</span></div><div class="kpi"><b>' + r.totals.returned + '</b><span>Wapas</span></div></div>' +
+      '<div class="row" style="margin-top:8px;flex-wrap:wrap">' + [['all', 'All'], ['pending', 'Pending'], ['delivered', 'Delivered'], ['returned', 'Wapas']].map(function (f) {
+        return '<button class="sm' + (filter === f[0] ? ' primary' : '') + '" data-sv-filter="' + f[0] + '">' + f[1] + '</button>';
+      }).join('') + '</div>' +
+      (isStaff() ? '<label>Delivery person</label><select id="svPerson"><option value="">All</option>' + Object.keys(people).map(function (k) { return '<option value="' + h(k) + '"' + (person === k ? ' selected' : '') + '>' + h(people[k]) + '</option>'; }).join('') + '</select>' : '') +
+      ((r.overdue || []).length ? '<p class="small">Pichhle din ke pending: ' + r.overdue.map(function (o) { return '<a href="#/visits?date=' + h(o.date) + '">' + h(dmy(o.date)) + ' (' + o.orders + ')</a>'; }).join(', ') + '</p>' : '') + '</div>';
+
+    var shown = 0;
+    plans.forEach(function (p) {
+      if (person && String(p.person_id) !== String(person)) return;
+      var t = p.trip;
+      html += '<div class="card"><h3>🚐 ' + h(p.vehicle) + ' • ' + h(p.person_name) + '</h3><div class="small muted">' + h(dmy(p.date)) + ' • ' + p.stops.length + ' stops</div>';
+      var canDrive = p.mine || isStaff();
+      if (t && t.status === 'active') {
+        html += '<div class="tracking" id="' + (t && pi++ === 0 ? 'trackinfo' : '') + '">GPS tracking on…</div><p class="small">Trip started ' + tm(t.start_at) + ' • Odo ' + h(t.start_odo) + '</p>' +
+          (canDrive ? '<button class="danger" data-sv-end="' + t.id + '">⏹ End Trip / यात्रा समाप्त</button>' : '');
+        setTimeout(function () { if (!T.watch) startTracking(t.id); }, 0);
+      } else if (t) html += '<p class="small">Trip ended ' + tm(t.end_at) + ' • Odo km ' + h(t.odo_km || '-') + '</p>';
+      else if (p.mine && date <= today()) html += '<button class="sm" style="margin-top:6px" data-sv-start="' + p.id + '">▶ Start Trip / odometer (optional)</button>';
+      html += '</div>';
+      p.stops.forEach(function (s) {
+        stopIndex[s.id] = { p: p, s: s };
+        if (!matches(s)) return;
+        shown++;
+        var pendingOrders = s.orders.filter(function (o) { return o.status === 'pending'; });
+        var actionable = pendingOrders.filter(function (o) { return !o.blocked; });
+        var mine = p.mine && date <= today();
+        html += '<div class="card stop" data-sv-stop="' + s.id + '"><div class="row"><h3 style="flex:1"><span class="seq">' + s.seq + '</span>' + h(s.dealer_name) + '</h3><span class="pill">' +
+          (pendingOrders.length ? 'Pending ' + pendingOrders.length : 'Done') + '</span></div><div class="small muted">' + h(s.area || '') +
+          (s.phone ? ' • <a href="tel:' + h(s.phone) + '">📞 ' + h(s.phone) + '</a>' : '') + '</div>' +
+          s.orders.map(function (o) {
+            return '<div class="small" style="border-top:1px solid #eee;padding:6px 0;margin-top:4px">' +
+              (mine && pendingOrders.length > 1 && o.status === 'pending' && !o.blocked ? '<label style="display:inline"><input type="checkbox" class="svPick" data-stop="' + s.id + '" value="' + o.id + '" checked style="width:auto"> </label>' : '') +
+              '<b>' + h(o.order_no) + '</b> • ' + (o.invoice_no ? 'Inv ' + h(o.invoice_no) : 'Invoice baaki') + ' • ' + h(o.boxes) + ' box' + (o.value ? ' • ' + inr(o.value) : '') +
+              '<div>' + h(SV_LABEL[o.status] || o.status) + (o.done_at ? ' • ' + h(tm(o.done_at)) + ' IST' + ' • ' + (o.pulled ? 'Warehouse updated' : 'Warehouse update baaki') : '') +
+              (o.reason ? ' • ' + h(o.reason) : '') + '</div>' +
+              (o.status === 'pending' && o.blocked ? '<div style="color:var(--low)">⚠ ' + h(o.blocked) + '</div>' : '') + '</div>';
+          }).join('') +
+          '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><a class="btn sm" target="_blank" rel="noopener" href="' + h(s.nav_url) + '">🧭 Navigate</a>' +
+          (mine && actionable.length ? '<button class="sm good" data-sv-act="delivered" data-stop="' + s.id + '">✅ Delivered</button><button class="sm danger" data-sv-act="not_delivered" data-stop="' + s.id + '">✖ Not delivered</button><button class="sm warn" data-sv-act="returned" data-stop="' + s.id + '">↩ Return to warehouse</button>' : '') +
+          '</div></div>';
+      });
+    });
+    if (!plans.length) html += '<div class="card center"><h3>Koi scheduled visit nahi</h3><p class="muted">' + h(dmy(date)) + ' ke liye IM Warehouse Kal delivery mein koi delivery schedule nahi hai.</p></div>';
+    else if (!shown) html += '<div class="card center muted">Is filter mein koi visit nahi.</div>';
+    html += '<p class="center small"><a href="#/route">Other / previous routes</a></p>';
+    view(html);
+    on('svRefresh', 'click', route);
+    on('svDate', 'change', function () { if (this.value) navTo({ date: this.value }); });
+    on('svPerson', 'change', function () { navTo({ person: this.value }); });
+    var v = $('view');
+    v.querySelectorAll('[data-sv-day]').forEach(function (b) { b.onclick = function () { navTo({ date: b.dataset.svDay }); }; });
+    v.querySelectorAll('[data-sv-filter]').forEach(function (b) { b.onclick = function () { navTo({ filter: b.dataset.svFilter }); }; });
+    v.querySelectorAll('[data-sv-start]').forEach(function (b) { b.onclick = function () { odoSheet('start', Number(b.dataset.svStart)); }; });
+    v.querySelectorAll('[data-sv-end]').forEach(function (b) { b.onclick = function () { odoSheet('end', Number(b.dataset.svEnd)); }; });
+    v.querySelectorAll('[data-sv-act]').forEach(function (b) {
+      b.onclick = function () {
+        var x = stopIndex[b.dataset.stop], picks = Array.prototype.slice.call(v.querySelectorAll('.svPick[data-stop="' + b.dataset.stop + '"]'));
+        var list = x.s.orders.filter(function (o) { return o.status === 'pending' && !o.blocked; });
+        if (picks.length) list = list.filter(function (o) { return picks.some(function (c) { return c.checked && Number(c.value) === Number(o.id); }); });
+        if (!list.length) return fail(new Error('Kam se kam ek order chunein.'));
+        svUpdateSheet(x.s, list, b.dataset.svAct);
+      };
+    });
+  }, function (e) {
+    if (location.hash !== myHash) return;
+    view('<div class="card"><h2>Scheduled visits</h2><p>' + h(/Unknown action/i.test(e.message) ? 'IM Delivery backend v4 deploy karein.' : e.message) + '</p><button id="svRetry">↻ Retry</button> <a class="btn" href="#/route">Other / previous routes</a></div>');
+    on('svRetry', 'click', route);
+  });
+};
+function svUpdateSheet(s, list, status) {
+  var st = S.settings || {}, delivered = status === 'delivered';
+  var title = delivered ? '✅ Delivered' : status === 'returned' ? '↩ Return to warehouse' : '✖ Not delivered';
+  var sh = sheet('<h2>' + title + '</h2><p><b>' + h(s.dealer_name) + '</b><br><span class="small">' + list.map(function (o) { return h(o.order_no); }).join(', ') + '</span></p>' +
+    (delivered ? '<label>Receiver name / लेने वाले का नाम (optional)</label><input id="svRc"><label>Photo (proof) ' + (st.photo_required ? '*' : '(optional)') + '</label><input id="svPhoto" type="file" accept="image/*" capture="environment">' +
+      (st.otp_required ? '<label>Store OTP *</label><input id="svOtp" inputmode="numeric">' : '') + '<p class="small muted">Save karne par current GPS location aur time record hoga.</p>' :
+      '<p class="small muted">Yeh orders IM Warehouse mein wapas Ready for despatch ho jayenge.</p><label>Reason / कारण *</label><select id="svReason"><option value="">Choose…</option><option>Store closed / दुकान बंद</option><option>Owner not available</option><option>Refused / मना किया</option><option>Payment issue</option><option>Wrong address</option><option>Time over</option><option>Other</option></select>') +
+    '<label>Note (optional)</label><input id="svNote"><p class="small" id="svErr" style="color:var(--low)"></p>' +
+    '<button class="' + (delivered ? 'good' : 'danger') + ' big" id="svOk" style="margin-top:12px">Save</button><button class="big" id="svCancel" style="margin-top:8px">Cancel</button>');
+  sh.querySelector('#svCancel').onclick = function () { sh.remove(); };
+  sh.querySelector('#svOk').onclick = function () {
+    var btn = this, err = sh.querySelector('#svErr'); err.textContent = '';
+    var reason = delivered ? '' : sh.querySelector('#svReason').value;
+    if (!delivered && !reason) { err.textContent = 'Reason chunein.'; return; }
+    btn.disabled = true;
+    Promise.all([delivered ? readPhoto(sh.querySelector('#svPhoto')) : '', svFreshPos()]).then(function (r) {
+      if (delivered && !r[1]) throw new Error('GPS nahi mila. Phone ki location on karke dobara try karein.');
+      var d = { ids: list.map(function (o) { return o.id; }), status: status, reason: reason, note: sh.querySelector('#svNote').value.trim(), photo: r[0] };
+      if (delivered) { d.receiver = sh.querySelector('#svRc').value.trim(); var o = sh.querySelector('#svOtp'); if (o) d.otp = o.value.trim(); }
+      if (r[1]) { d.lat = r[1].lat; d.lng = r[1].lng; d.acc = r[1].acc; }
+      return call('svUpdate', d);
+    }).then(function () { sh.remove(); toast('Saved ✔'); route(); }, function (e) { btn.disabled = false; err.textContent = e.message || String(e); });
+  };
+}
+ROUTES['/whroute'] = function (q) {
+  q = q || {};
+  var target = '/visits' + (q.date ? '?date=' + encodeURIComponent(q.date) : '');
+  location.replace('#' + target);
+};
 ROUTES['/whlink'] = function () {
   if (S.user.role !== 'admin') return go('/more');
   call('whStatus').then(function (st) {
-    view('<div class="card"><h2>⚙ IM Warehouse link</h2><p class="small muted">IM Delivery IM Warehouse se dealerwise route plan padhta hai (read only). Key IM Warehouse Apps Script mein <code>makeDeliveryRouteKey()</code> chalane par milti hai.</p>' +
+    view('<div class="card"><h2>⚙ IM Warehouse link</h2><p class="small muted">IM Delivery IM Warehouse Kal delivery se scheduled plan padhta hai. IM Warehouse isi key se delivery updates wapas padhta hai. Key IM Warehouse Apps Script mein <code>makeDeliveryRouteKey()</code> chalane par milti hai.</p>' +
       '<label>IM Warehouse Apps Script /exec URL</label><input id="wu" value="' + h(st.url) + '"><label>Shared key ' + (st.key_set ? '(saved ' + h(st.key_hint) + ')' : '(not set)') + '</label><input id="wk" type="password" placeholder="' + (st.key_set ? 'Badalne ke liye nayi key' : 'Key paste karein') + '">' +
       '<button class="primary big" id="wsv" style="margin-top:10px">Save</button> <button id="wt" style="margin-top:10px">Test</button>' + (st.key_set ? ' <button class="danger" id="wcl" style="margin-top:10px">Remove key</button>' : '') + '<p id="wres" class="small"></p></div>');
     on('wsv', 'click', function () { call('whSaveConfig', { url: val('wu'), key: val('wk') }).then(function () { toast('Saved'); route(); }, fail); });
