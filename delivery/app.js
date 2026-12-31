@@ -638,7 +638,7 @@ ROUTES['/visits'] = function (q) {
       var t = p.trip;
       var crew = [];
       if (p.driver_name) crew.push('Driver: ' + h(p.driver_name));
-      if (p.person_name && (!p.driver_name || String(p.person_id) !== String(p.driver_id))) crew.push('Delivery: ' + h(p.person_name));
+      if (p.person_name && (!p.driver_name || String(p.person_id) !== String(p.driver_id))) crew.push('Delivery person: ' + h(p.person_name));
       html += '<div class="card"><h3>🚐 ' + h(p.vehicle) + (crew.length ? ' • ' + crew.join(' • ') : '') + '</h3><div class="small muted">' + h(dmy(p.date)) + ' • ' + p.stops.length + ' stops</div>';
       var canDrive = p.mine || isStaff();
       if (t && t.status === 'active') {
@@ -655,6 +655,7 @@ ROUTES['/visits'] = function (q) {
         var pendingOrders = s.orders.filter(function (o) { return o.status === 'pending'; });
         var actionable = pendingOrders.filter(function (o) { return !o.blocked; });
         var mine = p.mine && date <= today();
+        var canStaffRev = !mine && isStaff() && date <= today(); /* v6: admin/dispatcher can reverse pending visit to unlock in WH */
         html += '<div class="card stop" data-sv-stop="' + s.id + '"><div class="row"><h3 style="flex:1"><span class="seq">' + s.seq + '</span>' + h(s.dealer_name) + '</h3><span class="pill">' +
           (pendingOrders.length ? 'Pending ' + pendingOrders.length : 'Done') + '</span></div><div class="small muted">' + h(s.area || '') +
           (s.phone ? ' • <a href="tel:' + h(s.phone) + '">📞 ' + h(s.phone) + '</a>' : '') + '</div>' +
@@ -664,7 +665,7 @@ ROUTES['/visits'] = function (q) {
             if (o.payment_mode) payBits.push(h(o.payment_mode));
             if (o.cd_deducted !== '' && o.cd_deducted != null && Number(o.cd_deducted) > 0) payBits.push('CD: ' + inr(o.cd_deducted));
             return '<div class="small" style="border-top:1px solid #eee;padding:6px 0;margin-top:4px">' +
-              (mine && pendingOrders.length > 1 && o.status === 'pending' && !o.blocked ? '<label style="display:inline"><input type="checkbox" class="svPick" data-stop="' + s.id + '" value="' + o.id + '" checked style="width:auto"> </label>' : '') +
+              ((mine || canStaffRev) && pendingOrders.length > 1 && o.status === 'pending' && !o.blocked ? '<label style="display:inline"><input type="checkbox" class="svPick" data-stop="' + s.id + '" value="' + o.id + '" checked style="width:auto"> </label>' : '') +
               '<b>' + h(o.order_no) + '</b> • ' + (o.invoice_no ? 'Inv ' + h(o.invoice_no) : 'Invoice baaki') + ' • ' + h(o.boxes) + ' box' + (o.value ? ' • ' + inr(o.value) : '') +
               (o.remark ? '<div class="svInst">📋 Delivery instruction: ' + h(o.remark) + '</div>' : '') +
               '<div>' + h(SV_LABEL[o.status] || o.status) + (o.done_at ? ' • ' + h(tm(o.done_at)) + ' IST' + (o.updated_by_name ? ' • ' + h(o.updated_by_name) : '') + ' • ' + (o.pulled ? 'Warehouse updated' : 'Warehouse update baaki') : '') +
@@ -675,6 +676,7 @@ ROUTES['/visits'] = function (q) {
           }).join('') +
           '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><a class="btn sm" target="_blank" rel="noopener" href="' + h(s.nav_url) + '">🧭 Navigate</a>' +
           (mine && actionable.length ? '<button class="sm good" data-sv-act="delivered" data-stop="' + s.id + '">✅ Delivered</button><button class="sm danger" data-sv-act="not_delivered" data-stop="' + s.id + '">✖ Not delivered</button><button class="sm warn" data-sv-act="returned" data-stop="' + s.id + '">↩ Return to warehouse</button>' : '') +
+          (canStaffRev && actionable.length ? '<button class="sm warn" data-sv-act="returned" data-stop="' + s.id + '">↩ Reverse / Return to warehouse</button><button class="sm danger" data-sv-act="not_delivered" data-stop="' + s.id + '">✖ Not delivered</button>' : '') +
           '</div></div>';
       });
     });
