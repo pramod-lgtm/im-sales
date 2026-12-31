@@ -496,8 +496,9 @@ ROUTES['/vehicles'] = function () {
 ROUTES['/users'] = function () {
   masters(true).then(function (m) {
     var vo = '<option value="">—</option>' + m.vehicles.map(function (v) { return '<option value="' + v.id + '">' + h(v.number) + '</option>'; }).join('');
-    var F = [['username', 'Username *'], ['name', 'Full name *'], ['mobile', 'Mobile', 'tel'], ['role', 'Role', 'select', '<option value="driver">Driver</option><option value="dispatcher">Dispatcher</option><option value="admin">Admin</option>', 'driver'], ['vehicle_id', 'Default vehicle', 'select', vo], ['pin', 'PIN (new / reset only)', 'text', 'inputmode="numeric"'], ['active', 'Status', 'select', ACT, '1']];
-    view(formCard('Users / Drivers', F, m.users, [['username', 'User'], ['name', 'Name'], ['role', 'Role'], ['mobile', 'Mobile'], ['active', 'On', function (r) { return Number(r.active) ? '✔' : '-'; }]])); bindForm(F, m.users, 'saveUser');
+    var vm = {}; m.vehicles.forEach(function (v) { vm[String(v.id)] = v.number; });
+    var F = [['username', 'Username *'], ['name', 'Full name *'], ['mobile', 'Mobile', 'tel'], ['role', 'Role', 'select', '<option value="driver">Driver</option><option value="delivery_person">Delivery Person</option><option value="dispatcher">Dispatcher</option><option value="admin">Admin</option>', 'driver'], ['vehicle_id', 'Tagged vehicle (Driver)', 'select', vo], ['pin', 'PIN (new / reset only)', 'text', 'inputmode="numeric"'], ['active', 'Status', 'select', ACT, '1']];
+    view(formCard('Users / Drivers / Delivery Persons', F, m.users, [['username', 'User'], ['name', 'Name'], ['role', 'Role', function (r) { return r.role === 'delivery_person' ? 'Delivery Person' : r.role; }], ['vehicle_id', 'Vehicle', function (r) { return vm[String(r.vehicle_id)] || '-'; }], ['mobile', 'Mobile'], ['active', 'On', function (r) { return Number(r.active) ? '✔' : '-'; }]])); bindForm(F, m.users, 'saveUser');
   }, fail);
 };
 ROUTES['/settings'] = function () {
@@ -579,19 +580,25 @@ function svFreshPos() {
 }
 ROUTES['/visits'] = function (q) {
   q = q || {};
-  var date = q.date || today(), filter = q.filter || 'all', person = q.person || '';
+  var date = q.date || today(), filter = q.filter || 'all', person = q.person || '', veh = q.veh || '';
   var myHash = location.hash;
-  view('<p class="muted">IM Warehouse Kal delivery schedule load ho raha hai…</p>');
-  function navTo(changes) {
-    var x = { date: date, filter: filter, person: person };
-    Object.keys(changes).forEach(function (k) { x[k] = changes[k]; });
-    var hsh = '/visits?date=' + encodeURIComponent(x.date) + '&filter=' + encodeURIComponent(x.filter) + '&person=' + encodeURIComponent(x.person);
-    if (location.hash === '#' + hsh) route(); else location.hash = hsh;
+  view('<div class="card"><h2>🚚 Scheduled visits</h2><p class="muted">IM Warehouse se ' + h(dmy(date)) + ' ka schedule load ho raha hai…</p></div>');
+  function navTo(next) {
+    var d = next.date != null ? next.date : date, f = next.filter != null ? next.filter : filter, p = next.person != null ? next.person : person, v = next.veh != null ? next.veh : veh;
+    var parts = ['date=' + encodeURIComponent(d)];
+    if (f && f !== 'all') parts.push('filter=' + encodeURIComponent(f));
+    if (v) parts.push('veh=' + encodeURIComponent(v));
+    if (p) parts.push('person=' + encodeURIComponent(p));
+    go('/visits?' + parts.join('&'));
   }
   call('svSync', { date: date }).then(function (r) {
     if (location.hash !== myHash) return;
-    var plans = r.plans || [], people = {};
-    plans.forEach(function (p) { people[p.person_id] = p.person_name; });
+    var plans = r.plans || [], people = {}, vehicles = {};
+    plans.forEach(function (p) {
+      if (p.vehicle) vehicles[p.vehicle] = { drv: p.driver_name || '', dp: p.person_name || '' };
+      if (p.driver_id) people['d:' + p.driver_id] = 'Driver: ' + (p.driver_name || p.driver_login);
+      if (p.person_id) people['p:' + p.person_id] = 'Delivery: ' + (p.person_name || p.person_login);
+    });
     var stopIndex = {}, pi = 0;
     function matches(s) {
       if (filter === 'pending') return s.orders.some(function (o) { return o.status === 'pending'; });
@@ -599,23 +606,40 @@ ROUTES['/visits'] = function (q) {
       if (filter === 'returned') return s.orders.some(function (o) { return o.status === 'not_delivered' || o.status === 'returned'; });
       return true;
     }
-    var html = '<style>.svHead h2{flex:1 1 60%!important}.svHead button{flex:0 0 auto!important}[data-sv-stop]>.row>h3{flex:1 1 60%!important}[data-sv-stop]>.row>.pill{flex:0 0 auto!important}#svDate{flex:1 1 100%!important;max-width:100%!important}</style>' + '<div class="card"><div class="row svHead"><h2 style="flex:1">🚚 Scheduled visits</h2><button class="sm" id="svRefresh">↻ Refresh</button></div>' +
+    var vehInfo = veh && vehicles[veh] ? vehicles[veh] : null;
+    var html = '<style>.svHead h2{flex:1 1 60%!important}.svHead button{flex:0 0 auto!important}[data-sv-stop]>.row>h3{flex:1 1 60%!important}[data-sv-stop]>.row>.pill{flex:0 0 auto!important}#svDate{flex:1 1 100%!important;max-width:100%!important}.svInst{background:#fff8e1;border-left:3px solid #d97706;padding:4px 8px;margin:4px 0;border-radius:4px;color:#78350f;font-weight:600}</style>' +
+      '<div class="card"><div class="row svHead"><h2 style="flex:1">🚚 Scheduled visits</h2><button class="sm" id="svRefresh">↻ Refresh</button></div>' +
       '<div class="row"><input type="date" id="svDate" value="' + h(date) + '" style="max-width:180px"><button class="sm" data-sv-day="' + today() + '">Aaj</button><button class="sm" data-sv-day="' + addDays(today(), 1) + '">Kal</button></div>' +
-      '<p class="small muted">IM Warehouse Kal delivery ka schedule. Date, vehicle ya delivery person badalna ho to warehouse mein badlein.</p>' +
+      '<p class="small muted">IM Warehouse Kal delivery ka schedule. Date, vehicle, driver ya delivery person badalna ho to warehouse mein badlein.</p>' +
       (r.error ? '<p class="small" style="color:var(--low)">⚠ Latest schedule nahi mila: ' + h(r.error) + '. Neeche saved schedule hai.</p>' : '') +
       ((r.sync && r.sync.warnings) || []).map(function (w) { return '<p class="small" style="color:var(--low)">⚠ ' + h(w) + '</p>'; }).join('') +
       '<div class="grid4"><div class="kpi"><b>' + r.totals.orders + '</b><span>Orders</span></div><div class="kpi"><b>' + r.totals.pending + '</b><span>Pending</span></div><div class="kpi"><b>' + r.totals.delivered + '</b><span>Delivered</span></div><div class="kpi"><b>' + r.totals.returned + '</b><span>Wapas</span></div></div>' +
       '<div class="row" style="margin-top:8px;flex-wrap:wrap">' + [['all', 'All'], ['pending', 'Pending'], ['delivered', 'Delivered'], ['returned', 'Wapas']].map(function (f) {
         return '<button class="sm' + (filter === f[0] ? ' primary' : '') + '" data-sv-filter="' + f[0] + '">' + f[1] + '</button>';
       }).join('') + '</div>' +
-      (isStaff() ? '<label>Delivery person</label><select id="svPerson"><option value="">All</option>' + Object.keys(people).map(function (k) { return '<option value="' + h(k) + '"' + (person === k ? ' selected' : '') + '>' + h(people[k]) + '</option>'; }).join('') + '</select>' : '') +
+      (isStaff() ? '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><label>Vehicle</label><select id="svVeh"><option value="">All vehicles</option>' + Object.keys(vehicles).sort().map(function (k) {
+        var vi = vehicles[k];
+        return '<option value="' + h(k) + '"' + (veh === k ? ' selected' : '') + '>' + h(k) + (vi.drv ? ' (' + h(vi.drv) + ')' : '') + '</option>';
+      }).join('') + '</select></div>' +
+      '<div style="flex:1;min-width:140px"><label>Driver / Delivery person</label><select id="svPerson"><option value="">All</option>' + Object.keys(people).map(function (k) {
+        return '<option value="' + h(k) + '"' + (person === k ? ' selected' : '') + '>' + h(people[k]) + '</option>';
+      }).join('') + '</select></div></div>' +
+      (vehInfo ? '<p class="small" style="margin-top:4px">🚐 <b>' + h(veh) + '</b>' + (vehInfo.drv ? ' • Driver: <b>' + h(vehInfo.drv) + '</b>' : '') + (vehInfo.dp ? ' • Delivery person: <b>' + h(vehInfo.dp) + '</b>' : '') + '</p>' : '') : '') +
       ((r.overdue || []).length ? '<p class="small">Pichhle din ke pending: ' + r.overdue.map(function (o) { return '<a href="#/visits?date=' + h(o.date) + '">' + h(dmy(o.date)) + ' (' + o.orders + ')</a>'; }).join(', ') + '</p>' : '') + '</div>';
 
     var shown = 0;
     plans.forEach(function (p) {
-      if (person && String(p.person_id) !== String(person)) return;
+      if (veh && String(p.vehicle) !== String(veh)) return;
+      if (person) {
+        if (person.indexOf('d:') === 0 && String(p.driver_id) !== person.slice(2)) return;
+        if (person.indexOf('p:') === 0 && String(p.person_id) !== person.slice(2)) return;
+        if (person.indexOf(':') < 0 && String(p.person_id) !== String(person) && String(p.driver_id) !== String(person)) return;
+      }
       var t = p.trip;
-      html += '<div class="card"><h3>🚐 ' + h(p.vehicle) + ' • ' + h(p.person_name) + '</h3><div class="small muted">' + h(dmy(p.date)) + ' • ' + p.stops.length + ' stops</div>';
+      var crew = [];
+      if (p.driver_name) crew.push('Driver: ' + h(p.driver_name));
+      if (p.person_name && (!p.driver_name || String(p.person_id) !== String(p.driver_id))) crew.push('Delivery: ' + h(p.person_name));
+      html += '<div class="card"><h3>🚐 ' + h(p.vehicle) + (crew.length ? ' • ' + crew.join(' • ') : '') + '</h3><div class="small muted">' + h(dmy(p.date)) + ' • ' + p.stops.length + ' stops</div>';
       var canDrive = p.mine || isStaff();
       if (t && t.status === 'active') {
         html += '<div class="tracking" id="' + (t && pi++ === 0 ? 'trackinfo' : '') + '">GPS tracking on…</div><p class="small">Trip started ' + tm(t.start_at) + ' • Odo ' + h(t.start_odo) + '</p>' +
@@ -635,11 +659,18 @@ ROUTES['/visits'] = function (q) {
           (pendingOrders.length ? 'Pending ' + pendingOrders.length : 'Done') + '</span></div><div class="small muted">' + h(s.area || '') +
           (s.phone ? ' • <a href="tel:' + h(s.phone) + '">📞 ' + h(s.phone) + '</a>' : '') + '</div>' +
           s.orders.map(function (o) {
+            var payBits = [];
+            if (o.payment_amount !== '' && o.payment_amount != null) payBits.push('Payment: ' + inr(o.payment_amount));
+            if (o.payment_mode) payBits.push(h(o.payment_mode));
+            if (o.cd_deducted !== '' && o.cd_deducted != null && Number(o.cd_deducted) > 0) payBits.push('CD: ' + inr(o.cd_deducted));
             return '<div class="small" style="border-top:1px solid #eee;padding:6px 0;margin-top:4px">' +
               (mine && pendingOrders.length > 1 && o.status === 'pending' && !o.blocked ? '<label style="display:inline"><input type="checkbox" class="svPick" data-stop="' + s.id + '" value="' + o.id + '" checked style="width:auto"> </label>' : '') +
               '<b>' + h(o.order_no) + '</b> • ' + (o.invoice_no ? 'Inv ' + h(o.invoice_no) : 'Invoice baaki') + ' • ' + h(o.boxes) + ' box' + (o.value ? ' • ' + inr(o.value) : '') +
-              '<div>' + h(SV_LABEL[o.status] || o.status) + (o.done_at ? ' • ' + h(tm(o.done_at)) + ' IST' + ' • ' + (o.pulled ? 'Warehouse updated' : 'Warehouse update baaki') : '') +
+              (o.remark ? '<div class="svInst">📋 Delivery instruction: ' + h(o.remark) + '</div>' : '') +
+              '<div>' + h(SV_LABEL[o.status] || o.status) + (o.done_at ? ' • ' + h(tm(o.done_at)) + ' IST' + (o.updated_by_name ? ' • ' + h(o.updated_by_name) : '') + ' • ' + (o.pulled ? 'Warehouse updated' : 'Warehouse update baaki') : '') +
               (o.reason ? ' • ' + h(o.reason) : '') + '</div>' +
+              (payBits.length ? '<div style="color:#1e7e34">💰 ' + payBits.join(' • ') + '</div>' : '') +
+              (o.observation ? '<div class="muted">📝 Observation: ' + h(o.observation) + '</div>' : '') +
               (o.status === 'pending' && o.blocked ? '<div style="color:var(--low)">⚠ ' + h(o.blocked) + '</div>' : '') + '</div>';
           }).join('') +
           '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><a class="btn sm" target="_blank" rel="noopener" href="' + h(s.nav_url) + '">🧭 Navigate</a>' +
@@ -653,6 +684,7 @@ ROUTES['/visits'] = function (q) {
     view(html);
     on('svRefresh', 'click', route);
     on('svDate', 'change', function () { if (this.value) navTo({ date: this.value }); });
+    on('svVeh', 'change', function () { navTo({ veh: this.value }); });
     on('svPerson', 'change', function () { navTo({ person: this.value }); });
     var v = $('view');
     v.querySelectorAll('[data-sv-day]').forEach(function (b) { b.onclick = function () { navTo({ date: b.dataset.svDay }); }; });
@@ -670,18 +702,26 @@ ROUTES['/visits'] = function (q) {
     });
   }, function (e) {
     if (location.hash !== myHash) return;
-    view('<div class="card"><h2>Scheduled visits</h2><p>' + h(/Unknown action/i.test(e.message) ? 'IM Delivery backend v4 deploy karein.' : e.message) + '</p><button id="svRetry">↻ Retry</button> <a class="btn" href="#/route">Other / previous routes</a></div>');
+    view('<div class="card"><h2>Scheduled visits</h2><p>' + h(/Unknown action/i.test(e.message) ? 'IM Delivery backend v5 deploy karein.' : e.message) + '</p><button id="svRetry">↻ Retry</button> <a class="btn" href="#/route">Other / previous routes</a></div>');
     on('svRetry', 'click', route);
   });
 };
 function svUpdateSheet(s, list, status) {
   var st = S.settings || {}, delivered = status === 'delivered';
   var title = delivered ? '✅ Delivered' : status === 'returned' ? '↩ Return to warehouse' : '✖ Not delivered';
+  var instrs = list.map(function (o) { return o.remark; }).filter(Boolean);
   var sh = sheet('<h2>' + title + '</h2><p><b>' + h(s.dealer_name) + '</b><br><span class="small">' + list.map(function (o) { return h(o.order_no); }).join(', ') + '</span></p>' +
-    (delivered ? '<label>Receiver name / लेने वाले का नाम (optional)</label><input id="svRc"><label>Photo (proof) ' + (st.photo_required ? '*' : '(optional)') + '</label><input id="svPhoto" type="file" accept="image/*" capture="environment">' +
-      (st.otp_required ? '<label>Store OTP *</label><input id="svOtp" inputmode="numeric">' : '') + '<p class="small muted">Save karne par current GPS location aur time record hoga.</p>' :
+    (instrs.length ? '<div style="background:#fff8e1;border-left:3px solid #d97706;padding:6px 8px;margin:6px 0;border-radius:4px;font-size:13px;color:#78350f"><b>📋 Delivery instruction:</b> ' + h(instrs.join(' | ')) + '</div>' : '') +
+    (delivered ?
+      '<label>Receiver name / लेने वाले का नाम (optional)</label><input id="svRc">' +
+      '<div class="row" style="gap:8px"><div style="flex:1"><label>Payment received (₹)</label><input id="svPayAmt" type="number" step="0.01" inputmode="decimal" placeholder="0"></div>' +
+      '<div style="flex:1"><label>Mode of payment</label><select id="svPayMode"><option value="">None / Pending</option><option value="Cash">Cash</option><option value="Cheque">Cheque</option><option value="UPI">UPI</option><option value="NEFT/RTGS">NEFT / RTGS</option><option value="Cash + Cheque">Cash + Cheque</option><option value="Other">Other</option></select></div></div>' +
+      '<label>CD deducted (₹, if any)</label><input id="svCd" type="number" step="0.01" inputmode="decimal" placeholder="0">' +
+      '<label>Photo (proof) ' + (st.photo_required ? '*' : '(optional)') + '</label><input id="svPhoto" type="file" accept="image/*" capture="environment">' +
+      (st.otp_required ? '<label>Store OTP *</label><input id="svOtp" inputmode="numeric">' : '') +
+      '<p class="small muted">Save karne par current GPS location aur time record hoga.</p>' :
       '<p class="small muted">Yeh orders IM Warehouse mein wapas Ready for despatch ho jayenge.</p><label>Reason / कारण *</label><select id="svReason"><option value="">Choose…</option><option>Store closed / दुकान बंद</option><option>Owner not available</option><option>Refused / मना किया</option><option>Payment issue</option><option>Wrong address</option><option>Time over</option><option>Other</option></select>') +
-    '<label>Note (optional)</label><input id="svNote"><p class="small" id="svErr" style="color:var(--low)"></p>' +
+    '<label>Observation / Note (optional)</label><input id="svObs" placeholder="Koi bhi observation likhein…"><p class="small" id="svErr" style="color:var(--low)"></p>' +
     '<button class="' + (delivered ? 'good' : 'danger') + ' big" id="svOk" style="margin-top:12px">Save</button><button class="big" id="svCancel" style="margin-top:8px">Cancel</button>');
   sh.querySelector('#svCancel').onclick = function () { sh.remove(); };
   sh.querySelector('#svOk').onclick = function () {
@@ -691,8 +731,15 @@ function svUpdateSheet(s, list, status) {
     btn.disabled = true;
     Promise.all([delivered ? readPhoto(sh.querySelector('#svPhoto')) : '', svFreshPos()]).then(function (r) {
       if (delivered && !r[1]) throw new Error('GPS nahi mila. Phone ki location on karke dobara try karein.');
-      var d = { ids: list.map(function (o) { return o.id; }), status: status, reason: reason, note: sh.querySelector('#svNote').value.trim(), photo: r[0] };
-      if (delivered) { d.receiver = sh.querySelector('#svRc').value.trim(); var o = sh.querySelector('#svOtp'); if (o) d.otp = o.value.trim(); }
+      var obs = sh.querySelector('#svObs').value.trim();
+      var d = { ids: list.map(function (o) { return o.id; }), status: status, reason: reason, note: obs, observation: obs, photo: r[0] };
+      if (delivered) {
+        d.receiver = sh.querySelector('#svRc').value.trim();
+        var pa = sh.querySelector('#svPayAmt').value.trim(); if (pa !== '') d.payment_amount = pa;
+        d.payment_mode = sh.querySelector('#svPayMode').value;
+        var cd = sh.querySelector('#svCd').value.trim(); if (cd !== '') d.cd_deducted = cd;
+        var o = sh.querySelector('#svOtp'); if (o) d.otp = o.value.trim();
+      }
       if (r[1]) { d.lat = r[1].lat; d.lng = r[1].lng; d.acc = r[1].acc; }
       return call('svUpdate', d);
     }).then(function () { sh.remove(); toast('Saved ✔'); route(); }, function (e) { btn.disabled = false; err.textContent = e.message || String(e); });
